@@ -208,3 +208,25 @@
 /* Popisek pod názvem sloupce grafu: menší písmo, vystředěné pod nadpisem */
 .fve-vcmp__name { text-align: center; }
 .fve-vcmp__sub { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.3 var(--font-body); color: var(--text-muted); text-align: center; }
+
+/* Náklady na FVE: pole s počtem bytů vedle přepínače JOM */
+.fve-costs__jom-row { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.fve-costs__byty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.fve-costs__byty[hidden] { display: none; }
+.fve-costs__byty-label { font-size: var(--fs-small); color: var(--text-muted); }
+.fve-costs__byty-input { width: 88px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-1); color: var(--text-white); font: 500 var(--fs-text)/1 var(--font-body); text-align: center; }
+.fve-costs__byty-input:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+/* Náklady na FVE (desktop): osa výkonu i tlačítka JOM drží místo, pole s počtem bytů je zarovnané vpravo pod tlačítky */
+@media (min-width: 761px) {
+  .fve-costs__controls { align-items: flex-start; }
+  .fve-costs__jom-row { align-items: flex-end; }
+  .fve-costs__byty { align-items: flex-end; }
+  .fve-costs__byty-label { text-align: right; }
+}
+
+/* Desktop: pole s počtem bytů se objeví pod tlačítky jako překryv, takže se nic neposouvá */
+@media (min-width: 761px) {
+  .fve-costs__jom-row { position: relative; }
+  .fve-costs__byty { position: absolute; top: calc(100% + 8px); right: 0; z-index: 5; }
+}

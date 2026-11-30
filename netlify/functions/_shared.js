@@ -151,6 +151,11 @@ async function botReply(supabase, thread_id) {
       merged.push({ ...item });
     }
   }
+  // Novější modely odmítnou konverzaci, která končí zprávou asistenta (prefill). Když bylo poslední slovo vlákna
+  // tohoto bota (např. jediný bot ve vlákně, nikdo mu neodpověděl), přidáme zprávu uživatele s pokynem.
+  if (merged.length && merged[merged.length - 1].role === 'assistant') {
+    merged.push({ role: 'user', content: '[Pokyn]: V diskuzi zatím nikdo nereagoval. Napiš nový příspěvek, který diskuzi posune dál.' });
+  }
 
   // 7. Sestavit dynamické instrukce a zavolat Claude API
   const styleInstruction = '\n\n' + pickStyle(isLastReply) + pickVariety(isLastReply);

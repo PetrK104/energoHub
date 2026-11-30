@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&icon_names=account_circle,add,arrow_forward,battery_charging_20,battery_charging_full,call,chat_bubble,check,check_circle,checklist,chevron_left,chevron_right,close,compare_arrows,description,eco,engineering,expand_content,expand_less,expand_more,fact_check,fire_extinguisher,gavel,gpp_bad,handshake,hub,info,local_fire_department,location_on,mail,menu_book,north_east,open_in_new,receipt_long,remove,roofing,schedule,search,security,solar_power,south_east,swap_horiz,table_chart,trending_up,visibility,visibility_off,work&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=25">
 <link rel="stylesheet" href="css/guide-shared.css?v=14">
-<link rel="stylesheet" href="css/fve.css?v=8">
+<link rel="stylesheet" href="css/fve.css?v=15">
 <link rel="stylesheet" href="css/search.css?v=5">
 <link rel="stylesheet" href="css/navbar-mobile-v2.css">
 </head>
@@ -147,9 +147,15 @@
         </div>
         <input class="fve-costs__kwp-slider" type="range" min="0" max="4" step="1" value="3" id="costsSlider">
       </div>
-      <div class="fve-costs__jom-toggle">
-        <button class="fve-costs__jom-btn is-active" data-jom="0" type="button">Bez JOM</button>
-        <button class="fve-costs__jom-btn" data-jom="1" type="button">S JOM</button>
+      <div class="fve-costs__jom-row">
+        <div class="fve-costs__jom-toggle">
+          <button class="fve-costs__jom-btn is-active" data-jom="0" type="button">Bez JOM</button>
+          <button class="fve-costs__jom-btn" data-jom="1" type="button">S JOM</button>
+        </div>
+        <div class="fve-costs__byty" id="costsBytyWrap" hidden>
+          <label class="fve-costs__byty-label" for="costsByty">Počet bytů v domě</label>
+          <input class="fve-costs__byty-input" type="number" id="costsByty" min="4" max="300" value="20" data-input="int" inputmode="numeric">
+        </div>
       </div>
     </div>
 
@@ -158,13 +164,14 @@
       <!-- Souhrn -->
       <div class="fve-costs__summary">
         <div class="fve-costs__total-label">Orientační náklady celkem</div>
-        <div class="fve-costs__total-value" id="costsTotalValue">920 000&nbsp;– 1 120 000 Kč</div>
+        <div class="fve-costs__total-value" id="costsTotalValue">850 000&nbsp;– 1 040 000 Kč</div>
+        <p class="fve-costs__grant-note" id="costsVatNote"></p>
 
         <p class="fve-costs__grant-note">
           Financování je od roku 2026 dostupné formou bezúročného úvěru z&nbsp;programu Nová zelená úsporám. Úroky hradí stát, SVJ splácí jen půjčenou částku.
         </p>
         <p class="fve-costs__grant-note">
-          Ceny jsou uvedeny bez DPH. U&nbsp;bytového domu platí na instalaci snížená sazba 12&nbsp;%, takže 1&nbsp;kWp vychází na 28&nbsp;560&nbsp;Kč (u&nbsp;40&nbsp;kWp celkem asi 1&nbsp;142&nbsp;400&nbsp;Kč). Příplatek za JOM je orientační, u&nbsp;domu s&nbsp;24&nbsp;byty vychází asi 180–310 tis.&nbsp;Kč včetně DPH podle počtu bytů a&nbsp;stavu rozvodů.
+          Ceny jsou uvedeny bez DPH. U&nbsp;bytového domu platí na instalaci snížená sazba 12&nbsp;%. Menší systémy vycházejí na 1&nbsp;kWp dráž, protože část nákladů (střídač, rozvaděče, projekt, revize) je pevná. Realizace JOM je orientační: 100&nbsp;000&nbsp;Kč plus 10&nbsp;000&nbsp;Kč na byt, podle stavu rozvodů i&nbsp;víc.
         </p>
 
         <div class="fve-costs__pills">
@@ -178,7 +185,7 @@
           </div>
           <div class="fve-costs__pill">
             <span class="fve-costs__pill-label">Návratnost investice</span>
-            <span class="fve-costs__pill-value">5–7 let</span>
+            <span class="fve-costs__pill-value" id="costsPillPayback">–</span>
           </div>
           <div class="fve-costs__pill">
             <span class="fve-costs__pill-label">Strop úvěru NZÚ (dílčí renovace)</span>
@@ -204,7 +211,7 @@
 
     <!-- Rozpis nákladů -->
     <div class="fve-costs__breakdown">
-      <h3 class="fve-costs__breakdown-title" id="costsBreakdownTitle">Rozpis nákladů <span class="fve-costs__breakdown-note">– příklad pro 1 250 000 Kč</span></h3>
+      <h3 class="fve-costs__breakdown-title" id="costsBreakdownTitle">Rozpis nákladů <span class="fve-costs__breakdown-note">– příklad pro 945 000 Kč</span></h3>
       <ul class="fve-costs__breakdown-list" id="costsBreakdownList"></ul>
     </div>
 
@@ -337,83 +344,129 @@
 <script src="js/navbar.js" defer></script>
 <script src="js/autofill.js" defer></script>
 <script>(function(){var menu=document.getElementById('navMobile');var navbar=document.querySelector('.navbar');if(!menu||!navbar)return;new MutationObserver(function(){navbar.classList.toggle('navbar--menu-open',menu.classList.contains('is-open'));}).observe(menu,{attributes:true,attributeFilter:['class']});})();</script>
-<script src="js/fve-costs.js" defer></script>
+<script src="js/fve-costs.js?v=2" defer></script>
+<script src="js/kalk-constants.js?v=25"></script>
+<script src="js/kalk-ceny.js?v=4"></script>
+<script src="js/kalk-engine.js?v=24"></script>
 <script>(function(){
   var STEPS=[10,20,30,40,50];
-  var RATE={panely:12000,konstrukce:4000,stridac:1500,elektro:3000,dok:3000,revize:2000};
-  var JOM_ADDON=200000;
-  var RANGES=[
-    {bez:[230000,280000],s:[430000,480000]},
-    {bez:[460000,560000],s:[660000,760000]},
-    {bez:[690000,840000],s:[890000,1040000]},
-    {bez:[920000,1120000],s:[1120000,1320000]},
-    {bez:[1150000,1400000],s:[1350000,1600000]}
+  // Položky samotné FVE (Kč bez DPH): pevná část + část na kWp
+  var ITEMS=[
+    {name:'FV panely',                          fix:0,     per:6000},
+    {name:'Nosná konstrukce',                   fix:0,     per:4000},
+    {name:'Střídač',                            fix:10000, per:1250},
+    {name:'Elektromateriál a rozvaděče',        fix:30000, per:2000},
+    {name:'Montážní práce (střecha + elektro)', fix:40000, per:5000},
+    {name:'Projekt, statika a PBŘ',             fix:60000, per:750},
+    {name:'Revize a uvedení do provozu',        fix:25000, per:500}
   ];
-  var COLORS=['#b7f13d','rgba(183,241,61,.45)','#7aad1e','#4e7314','rgba(255,255,255,.28)','rgba(255,255,255,.14)'];
-  var NAMES_BASE=['FV panely','Nosná konstrukce','Střídač','Elektroinstalace a rozvaděče','Projektová dokumentace a povolení','Uvedení do provozu a revize'];
-  var NAMES_JOM=['FV panely','Nosná konstrukce','Střídač','Elektroinstalace a rozvaděče (vč. JOM)','Projektová dokumentace a povolení','Uvedení do provozu a revize'];
+  // Realizace JOM: pevná část + část na byt (Kč bez DPH)
+  var JOM={fix:100000, perByt:10000};
+  var DPH=1.12;                 // snížená sazba 12 % na instalaci v bytovém domě
+  var RANGE_LO=0.10, RANGE_HI=0.10, RANGE_HI_JOM=0.15;   // rozpětí: -10 % / +10 % (s JOM +15 %, ve stoupačkách se často objeví vícepráce)
+  var COLORS=['#b7f13d','rgba(183,241,61,.6)','#7aad1e','#4e7314','rgba(255,255,255,.38)','rgba(255,255,255,.22)','rgba(255,255,255,.12)','rgba(255,255,255,.7)'];
 
   var slider=document.getElementById('costsSlider');
   var jomBtns=document.querySelectorAll('.fve-costs__jom-btn');
+  var elBytyWrap=document.getElementById('costsBytyWrap');
+  var elByty=document.getElementById('costsByty');
   var elTotal=document.getElementById('costsTotalValue');
+  var elVat=document.getElementById('costsVatNote');
   var elKwp=document.getElementById('costsPillKwp');
   var elOut=document.getElementById('costsPillOutput');
+  var elPay=document.getElementById('costsPillPayback');
   var elTitle=document.getElementById('costsBreakdownTitle');
   var elList=document.getElementById('costsBreakdownList');
   var stepIdx=3;
   var withJom=false;
 
   function fmtN(n){return n.toLocaleString('cs-CZ');}
+  function round5k(n){return Math.round(n/5000)*5000;}
+  function bytyVal(){var v=parseInt(elByty&&elByty.value,10);return v>=4&&v<=300?v:20;}
 
-  function getAmounts(kwp,jom){
-    return [
-      RATE.panely*kwp,
-      RATE.konstrukce*kwp,
-      RATE.stridac*kwp,
-      RATE.elektro*kwp+(jom?JOM_ADDON:0),
-      RATE.dok*kwp,
-      RATE.revize*kwp
-    ];
+  // Položky včetně JOM; { name, amount }
+  function getRows(kwp,jom){
+    var rows=ITEMS.map(function(it){return {name:it.name,amount:it.fix+it.per*kwp};});
+    var fve=rows.reduce(function(s,r){return s+r.amount;},0);
+    var jomAmt=0;
+    if(jom){
+      var b=bytyVal();
+      jomAmt=JOM.fix+JOM.perByt*b;
+      rows.push({name:'Realizace JOM ('+b+' bytů)',amount:jomAmt});
+    }
+    return {rows:rows,fve:fve,jom:jomAmt,total:fve+jomAmt};
   }
 
-  function buildSegments(kwp,jom){
-    var amounts=getAmounts(kwp,jom);
-    var total=amounts.reduce(function(s,a){return s+a;},0);
-    var names=jom?NAMES_JOM:NAMES_BASE;
-    return amounts.map(function(a,i){
-      return {name:names[i],amount:fmtN(a)+' Kč',pct:Math.round(a/total*100),color:COLORS[i]};
+  // Procenta zaokrouhlená tak, aby jejich součet byl vždy 100 (metoda největšího zbytku)
+  function pcts(m){
+    var raw=m.rows.map(function(r){return r.amount/m.total*100;});
+    var out=raw.map(Math.floor);
+    var left=100-out.reduce(function(s,v){return s+v;},0);
+    raw.map(function(v,i){return {i:i,rem:v-Math.floor(v)};})
+      .sort(function(a,b){return b.rem-a.rem;})
+      .slice(0,left).forEach(function(o){out[o.i]++;});
+    return out;
+  }
+
+  function buildSegments(m){
+    var p=pcts(m);
+    return m.rows.map(function(r,i){
+      return {name:r.name,amount:fmtN(r.amount)+' Kč',pct:p[i],frac:r.amount/m.total,color:COLORS[i]};
     });
   }
 
-  function buildBreakdownHTML(kwp,jom){
-    var amounts=getAmounts(kwp,jom);
-    var total=amounts.reduce(function(s,a){return s+a;},0);
-    var names=jom?NAMES_JOM:NAMES_BASE;
-    return amounts.map(function(a,i){
-      var pct=Math.round(a/total*100);
+  function buildBreakdownHTML(m){
+    var p=pcts(m);
+    return m.rows.map(function(r,i){
+      var pct=p[i];
       return '<li class="fve-costs__breakdown-item">'+
         '<span class="fve-costs__breakdown-dot" style="background:'+COLORS[i]+'"></span>'+
-        '<span class="fve-costs__breakdown-name">'+names[i]+'</span>'+
+        '<span class="fve-costs__breakdown-name">'+r.name+'</span>'+
         '<div class="fve-costs__breakdown-bar-wrap"><div class="fve-costs__breakdown-bar" style="width:'+pct+'%;background:'+COLORS[i]+'"></div></div>'+
-        '<span class="fve-costs__breakdown-amount">'+fmtN(a)+' Kč</span>'+
+        '<span class="fve-costs__breakdown-amount">'+fmtN(r.amount)+' Kč</span>'+
         '<span class="fve-costs__breakdown-pct">'+pct+' %</span>'+
         '</li>';
     }).join('');
   }
 
+  // Návratnost: cena této kalkulačky vč. DPH 12 % ÷ roční úspora ze společného jádra kalkulaček (js/kalk-engine.js),
+  // pro jižní střechu. Bez JOM využívají FVE jen společné prostory, s JOM celý dům (úspora z JOM podle počtu bytů).
+  function paybackText(kwp,m){
+    if(!window.KALK||!window.KALK_ENGINE)return '–';
+    var byty=withJom?bytyVal():20;
+    var e=KALK_ENGINE.compute({byty:byty,spotreba:byty*KALK.SPOTREBA_NA_BYT,orient:1,cenaEl:KALK.FVE_CENA_EL,vykonFix:kwp,rozpeti:KALK.rozpeti(['orientace']),selected:{jom:true,fve:true}});
+    var us=withJom?e.uspora_celkem:e.uspora_bez_jom;
+    if(!(us>0))return '–';
+    var rUs=KALK.rozpeti(withJom?['orientace','distributor','pripojeni']:['orientace']);
+    var rPay=Math.sqrt(Math.pow(KALK.NEJISTOTA.zaklad,2)+Math.pow(rUs,2));
+    var c=m.total*DPH/us;
+    var f=function(v){return v.toFixed(1).replace('.',',');};
+    return f(Math.max(1,c*(1-rPay)))+' – '+f(c*(1+rPay))+' let';
+  }
+
   function update(){
     var kwp=STEPS[stepIdx];
-    var range=withJom?RANGES[stepIdx].s:RANGES[stepIdx].bez;
-    var mid=Math.round((range[0]+range[1])/2);
-    if(elTotal)elTotal.textContent=fmtN(range[0])+' – '+fmtN(range[1])+' Kč';
+    var m=getRows(kwp,withJom);
+    var lo=round5k(m.total*(1-RANGE_LO)), hi=round5k(m.total*(1+(withJom?RANGE_HI_JOM:RANGE_HI)));
+    if(elTotal)elTotal.textContent=fmtN(lo)+' – '+fmtN(hi)+' Kč';
+    if(elVat){
+      var perKwp=Math.round(m.fve/kwp);
+      elVat.textContent=(withJom
+        ? 'Samotná FVE '+fmtN(m.fve)+' Kč ('+fmtN(perKwp)+' Kč/kWp), realizace JOM '+fmtN(m.jom)+' Kč. '
+        : 'Samotná FVE vychází na '+fmtN(perKwp)+' Kč/kWp bez DPH. ')+
+        'S DPH 12 %: '+fmtN(Math.round(m.total*DPH))+' Kč.';
+    }
     if(elKwp)elKwp.textContent=kwp+' kWp';
+    if(elPay)elPay.textContent=paybackText(kwp,m);
     if(elOut)elOut.textContent='~'+fmtN(kwp*1000)+' kWh';
-    if(elTitle)elTitle.querySelector('span').textContent='– příklad pro '+fmtN(mid)+' Kč';
-    if(elList)elList.innerHTML=buildBreakdownHTML(kwp,withJom);
-    if(window.renderFveCosts)window.renderFveCosts(buildSegments(kwp,withJom));
+    if(elTitle)elTitle.querySelector('span').textContent='– příklad pro '+fmtN(m.total)+' Kč';
+    if(elList)elList.innerHTML=buildBreakdownHTML(m);
+    if(elBytyWrap)elBytyWrap.hidden=!withJom;
+    if(window.renderFveCosts)window.renderFveCosts(buildSegments(m));
   }
 
   if(slider)slider.addEventListener('input',function(){stepIdx=+this.value;update();});
+  if(elByty)elByty.addEventListener('input',update);
   jomBtns.forEach(function(btn){
     btn.addEventListener('click',function(){
       withJom=this.dataset.jom==='1';

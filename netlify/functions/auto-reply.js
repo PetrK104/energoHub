@@ -7,8 +7,13 @@ const MAX_THREADS_PER_RUN = 3;
 const handler = async () => {
   const supabase = adminClient();
 
-  const { data: threads } = await supabase
+  const { data: threads, error: threadsErr } = await supabase
     .from('threads').select('*').eq('bot_mode', 'active');
+  if (threadsErr) {
+    // Chyba databáze se nesmí tvářit jako „žádná vlákna“
+    console.error('[auto-reply] Chyba při načtení vláken:', threadsErr.message);
+    return { statusCode: 500 };
+  }
   if (!threads || threads.length === 0) {
     console.log('[auto-reply] Žádná aktivní vlákna.');
     return { statusCode: 200 };
@@ -23,6 +28,14 @@ const handler = async () => {
   const staleThreads = [];
 
   for (const thread of threads) {
+    // Vlákno bez botů nelze obsloužit; nesmí zabírat místo v běhu (přidej bota v administraci fóra)
+    const { count: botsInThread } = await supabase
+      .from('bots').select('*', { count: 'exact', head: true }).eq('thread_id', thread.id);
+    if (!botsInThread) {
+      console.warn('[auto-reply] Vlákno', thread.id, 'nemá žádné boty, přeskakuji.');
+      continue;
+    }
+
     const { count: botCount } = await supabase
       .from('messages').select('*', { count: 'exact', head: true })
       .eq('thread_id', thread.id).eq('sender_type', 'bot');

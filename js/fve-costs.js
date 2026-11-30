@@ -36,9 +36,12 @@
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     center.classList.remove('is-active');
 
+    function weight(seg) { return seg.frac != null ? seg.frac : seg.pct; }
+    var sumW = segments.reduce(function (a, seg) { return a + weight(seg); }, 0) || 1;
     var angle = 0;
     segments.forEach(function (seg) {
-      var sweep = (seg.pct / 100) * 360;
+      // Úhel podle podílu z celku (přesný podíl, jinak procenta), aby se kruh vždy uzavřel i při zaokrouhlení
+      var sweep = weight(seg) / sumW * 360;
       var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', arcPath(angle, angle + sweep));
       path.setAttribute('fill', seg.color);
