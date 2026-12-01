@@ -115,17 +115,11 @@ const FORMS = {
     table: 'poptavky_fve',
     build(data) {
       const c = common(data);
-      const role = { predseda: 'předseda výboru', clen: 'člen výboru', spravce: 'správce', jine: 'jiné' };
-      const financing = { koupe: 'vlastní koupě', pronajem: 'pronájem (PPA)', nevim: 'zatím neví' };
-      const horizon = { '6m': 'do 6 měsíců', '12m': '6–12 měsíců', '2r': '1–2 roky', zjistuju: 'zatím zjišťuje' };
       const row = {
         ...commonColumns(c, data),
-        role_zadatele: role[data.role] || null,
         ulice: str(data.street, 200),
         mesto: str(data.city, 200),
         psc: str(data.zip, 10).replace(/\s/g, '').slice(0, 5),
-        financovani: financing[data.financing] || null,
-        horizont: horizon[data.horizon] || null,
         poznamka: str(data.note, 5000) || null,
         ...pickColumns(data.sloupce, { ...CALC_COLUMNS, vykon_kwp: 'dec', zaloha_na_byt_mesicne_kc: 'int' }),
         vstupy: jsonField(data.vstupy),

@@ -85,9 +85,7 @@
   }
 
   // Přehledné shrnutí na více řádků (sloupec shrnuti v Supabase): co uživatel spočítal a jak chce postupovat
-  function fveSummary(last, financing, horizon) {
-    var FIN = { koupe: 'vlastní koupě', pronajem: 'pronájem (PPA)', nevim: 'zatím neví' };
-    var HOR = { '6m': 'do 6 měsíců', '12m': '6–12 měsíců', '2r': '1–2 roky', zjistuju: 'zatím zjišťuje' };
+  function fveSummary(last) {
     var L = [];
     if (last) {
       var i = last.inputs, f = last.result.fve, c = last.result.comparison, E = KALK_ENGINE;
@@ -105,8 +103,6 @@
       }
       L.push('Rozpětí výpočtu ±' + Math.round((i.spread || 0) * 100) + ' %, částky včetně DPH, verze výpočtu ' + ((window.KALK && KALK.VERZE) || '?') + '.');
     } else L.push('Výpočet nebyl k dispozici.');
-    if (FIN[financing]) L.push('Financování: ' + FIN[financing] + '.');
-    if (HOR[horizon]) L.push('Realizace: ' + HOR[horizon] + '.');
     return L.join('\n');
   }
 
@@ -157,24 +153,21 @@
         result: last ? last.result : null,
         displayed: readResults().map(function (r) { return r.label + ': ' + r.value + ' ' + r.unit.replace(/\s*(návratnost|instalace)$/, ''); })
       };
-      var summary = fveSummary(last, EH.checked('financovani'), EH.checked('horizont'));
+      var summary = fveSummary(last);
       var pdfData = { inputs: inputsOut, result: last ? last.result : null };
       var pdfContact = {
-        name: field('jmeno'), email: field('email'), phone: field('telefon'), role: EH.checked('role'),
+        name: field('jmeno'), email: field('email'), phone: field('telefon'),
         street: field('ulice'), city: field('mesto'), zip: field('psc').replace(/\s/g, ''),
-        financing: EH.checked('financovani'), horizon: EH.checked('horizont'), note: field('poznamka')
+        note: field('poznamka')
       };
       ui.start();
       EH.submitForm('fve', {
         name: field('jmeno'),
         email: field('email'),
         phone: field('telefon'),
-        role: EH.checked('role'),
         street: field('ulice'),
         city: field('mesto'),
         zip: field('psc').replace(/\s/g, ''),
-        financing: EH.checked('financovani'),
-        horizon: EH.checked('horizont'),
         note: field('poznamka'),
         vstupy: inputsOut,
         vysledek: { schema: 3, vypocet: last ? last.result : null, zobrazeno: calcInputs.displayed },

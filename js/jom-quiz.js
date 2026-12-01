@@ -192,6 +192,24 @@
         dodavatel_po: Math.round(b.dodavatel_po), rozuctovani: Math.round(b.rozuctovani), fve: Math.round(b.fve) },
       assumptions: (KALK.predpoklady ? KALK.predpoklady() : null)
     };
+    // Data pro PDF (stejná čísla jako na obrazovce a v tabulce poptavky_jom)
+    var pdfData = {
+      inputs: { apartments: o.byty, distributor: inputs.distributor, breaker_type: inputs.breaker_type, fve: o.fve, contracts: inputs.contracts,
+        assumptions: (KALK.predpoklady ? KALK.predpoklady() : null) },
+      result: {
+        level: positive ? e.money : 'none',
+        balance_czk: { jistice_dnes: Math.round(b.jistice_dnes), dodavatel_dnes: Math.round(b.dodavatel_dnes), spolecne_dnes: Math.round(b.spolecne_dnes), dnes: Math.round(b.dnes),
+          jistic_po: Math.round(b.jistic_po), dodavatel_po: Math.round(b.dodavatel_po), rozuctovani: Math.round(b.rozuctovani), po: Math.round(b.po),
+          cista: Math.round(b.cista), fve: Math.round(b.fve) },
+        year: { lo: Math.max(0, e.year_lo), hi: e.year_hi },
+        month: { lo: Math.max(0, e.month_lo), hi: e.month_hi },
+        apt_month: { lo: Math.max(0, e.apt_lo), hi: e.apt_hi },
+        fve_part: o.fve === 'have' ? { lo: e.fve_lo, hi: e.fve_hi } : null,
+        spread: e.spread,
+        breaker_a: { lo: b.hlavni_a_lo, hi: b.hlavni_a_hi }
+      }
+    };
+    var pdfContact = { name: EH.val('quizName'), email: EH.val('quizEmail'), phone: EH.val('quizPhone'), organization: EH.val('quizOrg') };
     var L = [];
     L.push('Dům: ' + o.byty + ' bytů, distributor ' + DIST[inputs.distributor] + ', jistič v bytech ' + COOK[inputs.breaker_type] + '.');
     L.push('FVE: ' + FVE_STAV[o.fve] + '. Smlouvy na elektřinu: ' + (CONTR[inputs.contracts] || 'neuvedeno') + '.');
@@ -232,6 +250,7 @@
       consent_text: consentEl ? consentEl.textContent.trim() : ''
     }, hp && hp.value).then(function () {
       submitted = true;
+      if (window.KALK_PDF) KALK_PDF.tlacitko('quizPdfBtn', 'quizPdfError', pdfData, pdfContact, 'jom');
       ui.done();
       $('quizPanel2').hidden = true;
       $('quizThankyou').hidden = false;

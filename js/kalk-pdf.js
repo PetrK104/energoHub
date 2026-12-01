@@ -292,22 +292,16 @@ var KALK_PDF = (function () {
   }
 
   // ── FVE průvodce ──
-  // u = { inputs, result }, contact = { name, email, phone, role, street, city, zip, financing, horizon, note }
+  // u = { inputs, result }, contact = { name, email, phone, street, city, zip, note }
   function buildFve(u, logoSvg, dateText, contact) {
     contact = contact || {};
     var inp = u.inputs || {}, res = u.result || {}, f = res.fve, cmp = res.comparison, A = inp.assumptions || {};
-    var ROLE = { predseda: 'předseda výboru', clen: 'člen výboru', spravce: 'správce', jine: 'jiné' };
-    var FIN = { koupe: 'vlastní koupě', pronajem: 'pronájem (PPA)', nevim: 'zatím neví' };
-    var HOR = { '6m': 'do 6 měsíců', '12m': '6–12 měsíců', '2r': '1–2 roky', zjistuju: 'zatím zjišťuje' };
     var content = [heading('Zadané údaje')];
     var rows = [];
     if (contact.name) rows.push(['Jméno a příjmení', contact.name]);
     if (contact.email) rows.push(['E-mail', contact.email]);
     if (contact.phone) rows.push(['Telefon', contact.phone]);
-    if (ROLE[contact.role]) rows.push(['Role v SVJ', ROLE[contact.role]]);
     if (contact.street || contact.city) rows.push(['Adresa budovy', [contact.street, [contact.zip, contact.city].filter(Boolean).join(' ')].filter(Boolean).join(', ')]);
-    if (FIN[contact.financing]) rows.push(['Financování', FIN[contact.financing]]);
-    if (HOR[contact.horizon]) rows.push(['Časový horizont', HOR[contact.horizon]]);
     if (inp.apartments) {
       rows.push(['Počet bytů', String(inp.apartments)]);
       rows.push(['Roční spotřeba elektřiny', inp.monthly_advance_czk
@@ -353,18 +347,23 @@ var KALK_PDF = (function () {
   }
 
   // ── JOM dotazník ──
-  // u = { inputs (odpovědi + assumptions), result: { score, score_max, level, estimate } }, contact = { name, email, phone, organization }
+  // u = { inputs: { apartments, distributor, breaker_type, fve, contracts, assumptions },
+  //       result: { level, balance_czk, year, month, apt_month, fve_part, spread, breaker_a } }, contact = { name, email, phone, organization }
   function buildJom(u, logoSvg, dateText, contact) {
     contact = contact || {};
-    var i = u.inputs || {}, res = u.result || {}, est = res.estimate, A = i.assumptions || {};
-    var TYPE = { svj: 'SVJ', druzstvo: 'bytové družstvo', obecni: 'obecní dům', jine: 'jiný typ domu' };
+    var i = u.inputs || {}, r = u.result || {}, b = r.balance_czk || {}, A = i.assumptions || {};
     var DIST = { cez: 'ČEZ Distribuce', egd: 'EG.D (E.ON)', pre: 'PREdistribuce' };
-    var FVE = { have: 'mají', plan: 'plánují', none: 'neplánují' };
-    var BAT = { have: 'mají', plan: 'plánují', none: 'nemají' };
+    var COOK = { plyn: '1×25 A (vaření na plynu)', el: '3×20 A až 3×25 A (el. vaření)' };
+    var FVE = { have: 'již mají', plan: 'plánují', none: 'nemají' };
     var CONTR = { individual: 'každý byt má vlastní smlouvu', common: 'společná smlouva už existuje', unknown: 'nevědí' };
-    var BREAKER = { '1x25': '1×25 A', '3x20': '3×20 A', unknown: 'různé / nevědí' };
-    var LEVEL = { high: 'vysoká', mid: 'střední', low: 'nízká' };
-    var LEVEL_TXT = { high: 'JOM se pravděpodobně velmi vyplatí.', mid: 'JOM má smysl, doporučujeme ho posoudit podrobněji.', low: 'JOM zatím nemusí být ideální.' };
+    var VERDICT = {
+      high: { title: 'Ano, úspora je velmi zajímavá', col: C.lime },
+      mid: { title: 'Ano, úspora je přijatelná', col: '#E0B03A' },
+      low: { title: 'Sporné, úspora je nízká', col: '#9a9ca6' },
+      none: { title: 'Ne, úsporu to nepřinese', col: '#9a9ca6' }
+    };
+    var v = VERDICT[r.level] || VERDICT.none;
+
     var content = [heading('Zadané údaje')];
     var rows = [];
     if (contact.name) rows.push(['Jméno a příjmení', contact.name]);
@@ -372,41 +371,86 @@ var KALK_PDF = (function () {
     if (contact.phone) rows.push(['Telefon', contact.phone]);
     if (contact.organization) rows.push(['SVJ / organizace', contact.organization]);
     rows.push(['Počet bytů', i.apartments ? String(i.apartments) : 'nezadáno']);
-    if (TYPE[i.house_type]) rows.push(['Typ domu', TYPE[i.house_type]]);
-    rows.push(['Distribuční území', DIST[i.distributor] || 'nevědí']);
-    rows.push(['Roční spotřeba elektřiny', i.annual_consumption_kwh ? cz(Math.round(i.annual_consumption_kwh / 1000)) + '\u00a0MWh' : 'nezadána']);
-    var fve = FVE[i.fve] || 'neuvedeno';
-    if (i.fve_kwp) fve += ', ' + cz(i.fve_kwp) + '\u00a0kWp';
-    if (KALK.orientVeta(i.fve_orientation)) fve += ', ' + KALK.orientVeta(i.fve_orientation);
-    rows.push(['Fotovoltaika', fve]);
-    rows.push(['Bateriové úložiště', BAT[i.battery] || 'neuvedeno']);
+    rows.push(['Distribuční území', DIST[i.distributor] || 'nezadáno']);
+    rows.push(['Jistič v bytech', COOK[i.breaker_type] || 'nezadáno']);
+    rows.push(['Fotovoltaika', FVE[i.fve] || 'neuvedeno']);
     rows.push(['Smlouvy na elektřinu', CONTR[i.contracts] || 'neuvedeno']);
-    rows.push(['Hlavní jistič v bytech', BREAKER[i.breaker] || 'neuvedeno']);
     content.push(facts(rows));
 
     content.push(heading('Výsledek'));
-    var vcol = { high: C.lime, mid: '#E0B03A', low: '#9a9ca6' }[res.level] || C.lime;
     content.push({ columns: [
-      { width: 6, canvas: [{ type: 'rect', x: 0, y: 0, w: 4, h: 26, color: vcol }] },
-      { width: '*', text: LEVEL_TXT[res.level] || '', fontSize: 20, font: 'RobotoBold', margin: [0, 1, 0, 0] }
+      { width: 6, canvas: [{ type: 'rect', x: 0, y: 0, w: 4, h: 26, color: v.col }] },
+      { width: '*', text: v.title, fontSize: 20, font: 'RobotoBold', margin: [0, 1, 0, 0] }
     ], columnGap: 8, margin: [0, 2, 0, 16] });
+    var positive = r.level && r.level !== 'none';
+    var brk = r.breaker_a ? (r.breaker_a.lo === r.breaker_a.hi ? '3×' + r.breaker_a.lo + ' A' : '3×' + r.breaker_a.lo + ' až 3×' + r.breaker_a.hi + ' A') : null;
     content.push(tiles([
-      { label: 'VHODNOST JOM', text: LEVEL[res.level] || 'neurčeno', sub: 'skóre ' + res.score + ' z ' + res.score_max },
-      { label: 'ÚSPORA ROČNĚ', parts: est ? kcParts(est.saving_year_czk) : null },
-      { label: 'NA BYT MĚSÍČNĚ', parts: est && est.saving_apt_month_czk ? { val: dash(cz(est.saving_apt_month_czk.lo), cz(est.saving_apt_month_czk.hi)), unit: 'Kč' } : null }
+      { label: 'ČISTÁ ÚSPORA ROČNĚ', parts: positive ? kcParts(r.year) : { val: '0', unit: 'Kč' } },
+      { label: 'NA BYT MĚSÍČNĚ', parts: positive && r.apt_month ? { val: dash(cz(r.apt_month.lo), cz(r.apt_month.hi)), unit: 'Kč' } : { val: '0', unit: 'Kč' } },
+      { label: 'HLAVNÍ JISTIČ JOM', text: brk || 'neurčeno', sub: 'orientační odhad' }
     ]));
     var verdict = [];
-    if (est && est.fve_part_year_czk) {
-      verdict.push(note('Z toho lepší využití vaší fotovoltaiky přibližně ' + kcText(est.fve_part_year_czk) + ' ročně.'));
-    }
-    if (!est) verdict.push(note('Odhad úspory nebylo možné spočítat, protože chybí počet bytů nebo roční spotřeba.'));
+    if (i.fve === 'have' && r.fve_part) verdict.push(note('Z toho lepší využití vaší fotovoltaiky přibližně ' + kcText(r.fve_part) + ' ročně.'));
+    else if (i.fve === 'plan') verdict.push(note('S fotovoltaikou se úspora ještě zvýší.'));
+    if (r.level === 'low') verdict.push(note('Při takové částce může investice a organizace převážit přínos.'));
+    if (r.level === 'none') verdict.push(note('Při zadaných parametrech by JOM podle tohoto odhadu úsporu nepřineslo.'));
     if (verdict.length) content.push({ stack: verdict, margin: [0, 6, 0, 0], unbreakable: true });
-    content.push(notesBlock([
+
+    if (b.dnes != null && b.po != null) {
+      var blk = barChart('Roční náklady na pevné platby za elektřinu', [
+        { label: 'Dnes (každý byt zvlášť)', value: b.dnes, color: '#9a9ca6' },
+        { label: 'Po zavedení JOM', value: b.po, color: C.lime }
+      ]);
+      content.push({ stack: blk, unbreakable: true });
+
+      var line = function (a, c) { return [a, c]; };
+      // „Dnes“ a „Po zavedení JOM“ vedle sebe, pod nimi čistá úspora
+      var half = function (title, rows2) {
+        return { width: '*', stack: [{ text: title, fontSize: 10, bold: true, margin: [0, 0, 0, 2] }, {
+          table: { widths: ['*', 62], body: rows2.map(function (r, k) {
+            var sum = k === rows2.length - 1;
+            return [{ text: r[0], color: sum ? C.text : C.muted, bold: sum }, { text: r[1], alignment: 'right', bold: sum }];
+          }) },
+          layout: {
+            hLineWidth: function (i, node) { return i === 0 || i === node.table.body.length ? 0 : 0.5; },
+            hLineColor: function () { return C.line; }, vLineWidth: function () { return 0; },
+            paddingLeft: function () { return 0; }, paddingRight: function () { return 6; },
+            paddingTop: function () { return 4; }, paddingBottom: function () { return 4; }
+          }
+        }] };
+      };
+      content.push({ stack: [
+        heading('Z čeho vychází odhad'),
+        { columns: [
+          half('Dnes', [
+            line('Jističe bytů a provoz měření', kcFull(b.jistice_dnes)),
+            line('Stálé platby dodavatelům (každý byt)', kcFull(b.dodavatel_dnes)),
+            line('Společný elektroměr domu', kcFull(b.spolecne_dnes)),
+            line('Celkem dnes', kcFull(b.dnes))
+          ]),
+          half('Po zavedení JOM', [
+            line('Hlavní jistič a provoz měření', kcFull(b.jistic_po)),
+            line('Stálá platba dodavateli (jedna)', kcFull(b.dodavatel_po)),
+            line('Rozúčtování podružných měřidel', kcFull(b.rozuctovani)),
+            line('Celkem po JOM', kcFull(b.po))
+          ])
+        ], columnGap: 22 }
+      ], unbreakable: true });
+      content.push({ stack: [
+        { text: 'Čistá úspora', fontSize: 10, bold: true, margin: [0, 12, 0, 2] },
+        facts([
+          line('Čistá úspora bez FVE', kcFull(b.cista)),
+          line('Přínos FVE (lepší využití výroby)', i.fve === 'have' ? '+ ' + kcFull(b.fve) : 'nezapočteno')
+        ])
+      ], unbreakable: true });
+    }
+
+    var notes = [
       'Všechny částky jsou včetně DPH.',
-      'Odhad úspory je uveden jako rozpětí, protože skutečné ceny i spotřeba se dům od domu liší.',
-      'Údaje, které nebyly zadány, jsme nahradili odhadem.',
-      'Vyhodnocení vhodnosti vychází jen z odpovědí v dotazníku.'
-    ]));
+      'Odhad úspory je uveden jako rozpětí ±' + Math.round((r.spread || 0.15) * 100) + ' %, protože skutečné ceny se dům od domu liší.'
+    ];
+    if (A.ceniky_platnost) notes.push('Regulované ceny distribuce platí ' + A.ceniky_platnost + '.');
+    content.push(notesBlock(notes));
     return frame('Vyhodnocení JOM', 'Vyhodnocení vhodnosti jednotného odběrného místa pro bytový dům', content, logoSvg, dateText, A.verze);
   }
 
