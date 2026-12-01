@@ -117,6 +117,7 @@
     return {
       pocet_bytu: i.apartments,
       rocni_spotreba_kwh: i.annual_consumption_kwh,
+      zaloha_na_byt_mesicne_kc: i.monthly_advance_czk || null,   // sloupec v poptavky_fve; null = uživatel zálohu neznal
       vykon_kwp: f.fve_kwp,
       investice_od_kc: f.investment_czk.lo, investice_do_kc: f.investment_czk.hi,
       uspora_rocne_od_kc: f.saving_year_czk.lo, uspora_rocne_do_kc: f.saving_year_czk.hi,
@@ -135,7 +136,7 @@
     }).join('');
   }
 
-  if (btnToForm) btnToForm.addEventListener('click', function () { showStep(2); });
+  if (btnToForm) btnToForm.addEventListener('click', function () { if (window.EH_FVE_LAST) showStep(2); });
   if (btnBack)   btnBack.addEventListener('click',   function () { showStep(1); });
 
   if (form && thanks) {
@@ -147,10 +148,11 @@
       var consentEl = document.getElementById('fveConsentText');
       var field = function (name) { var el = form.elements[name]; return el && el.value ? el.value.trim() : ''; };
       var last = window.EH_FVE_LAST || null;
+      if (!last) { ui.fail('Nejdřív vyplňte kalkulačku, výsledky se přiloží k poptávce.'); return; }
       var assumptions = (window.KALK && KALK.predpoklady) ? KALK.predpoklady() : null;
       var inputsOut = last ? Object.assign({}, last.inputs, { assumptions: assumptions }) : { apartments: EH.val('calcAptsNum'), assumptions: assumptions };
       var calcInputs = {
-        schema: 2,
+        schema: 3,
         inputs: inputsOut,
         result: last ? last.result : null,
         displayed: readResults().map(function (r) { return r.label + ': ' + r.value + ' ' + r.unit.replace(/\s*(návratnost|instalace)$/, ''); })
@@ -175,7 +177,7 @@
         horizon: EH.checked('horizont'),
         note: field('poznamka'),
         vstupy: inputsOut,
-        vysledek: { schema: 2, vypocet: last ? last.result : null, zobrazeno: calcInputs.displayed },
+        vysledek: { schema: 3, vypocet: last ? last.result : null, zobrazeno: calcInputs.displayed },
         sloupce: fveColumns(last),
         summary: summary,
         consent: form.elements['gdpr'].checked,

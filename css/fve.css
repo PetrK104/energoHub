@@ -230,3 +230,6 @@
   .fve-costs__jom-row { position: relative; }
   .fve-costs__byty { position: absolute; top: calc(100% + 8px); right: 0; z-index: 5; }
 }
+
+/* Hodnocení nabídky: podnadpisy úvodu ve stejném stylu jako podnadpisy na stránce Baterie k FVE (.fve-battery__sub) */
+.fve-price__intro .fve-price__col-title { font: 600 var(--h3-lg)/var(--lh-heading) var(--font-heading); color: var(--text-white); margin: 48px 0 var(--subhead-gap); }

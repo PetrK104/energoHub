@@ -278,8 +278,30 @@ KALK.predpoklady = function () {
     cop: KALK.TC_COP,
     dph: KALK.DPH,
     dph_snizena: KALK.DPH_SNIZENA,
+    // Staré pravidlo rozpětí (podle počtu neznámých): používá ho už jen dotazník JOM (v databázi jen 15 a 25 %)
     rozpeti: KALK.ROZPETI,
-    rozpeti_nevim: KALK.ROZPETI_NEVIM
+    rozpeti_nevim: KALK.ROZPETI_NEVIM,
+    // Nové pravidlo rozpětí (FVE kalkulačka, hlavní a mini kalkulačka): nejistoty vstupů skládané v kvadratuře
+    nejistota: KALK.NEJISTOTA,
+    // Model FVE: využití výroby, baterie, výkup přetoků, strop výkonu, provoz, společné prostory
+    baterie_podil: KALK.BATERIE_PODIL,
+    vykup_kwh: KALK.FVE_VYKUP_KWH,
+    strecha_kwp_na_byt: KALK.FVE_STRECHA_KWP_NA_BYT,
+    max_kwp: KALK.FVE_MAX_KWP,
+    nzu_max_kwp_na_byt: KALK.NZU ? KALK.NZU.MAX_KWP_NA_BYT : null,
+    nzu_min_kwp: KALK.NZU ? KALK.NZU.MIN_KWP : null,
+    provoz_fve_podil: KALK.FVE_PROVOZ_PODIL,
+    provoz_fve_min_kc: KALK.FVE_PROVOZ_MIN,
+    spolecne_kwh_na_byt: KALK.SPOLECNE_KWH_NA_BYT,
+    spolecne_podil: KALK.SPOLECNE_PODIL,
+    // Spotřeba ze zálohy (FVE kalkulačka): odečtené stálé platby bytu za měsíc vč. DPH
+    stale_platby_bytu_mesic_kc: KALK.stalePlatbyBytuMesic ? KALK.stalePlatbyBytuMesic() : null,
+    // Ceny JOM z ceníku (dotazník JOM a úspora JOM v kalkulačkách), bez DPH
+    provoz_nesitove_kc: ceny ? ceny.provoz_nesitove_infrastruktury : null,
+    dodavatel_stala_platba_kc: ceny ? ceny.dodavatel_stala_platba : null,
+    rozuctovani_dum_kc: ceny ? ceny.rozuctovani_dum : null,
+    rozuctovani_na_byt_kc: ceny ? ceny.rozuctovani_na_byt : null,
+    spolecne_om_jistic: ceny ? ceny.spolecne_om_jistic : null
   };
 };
 

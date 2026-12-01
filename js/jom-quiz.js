@@ -187,7 +187,7 @@
     var positive = e.year_hi > 0;
     // V tabulce jsou vstupy i výsledky ve sloupcích; do JSON jde jen rozpis bilance a použité předpoklady (pro pozdější ověření)
     var detail = {
-      schema: 'v3',
+      schema: 'v4',
       balance_czk: { jistice_dnes: Math.round(b.jistice_dnes), dodavatel_dnes: Math.round(b.dodavatel_dnes), spolecne_dnes: Math.round(b.spolecne_dnes), jistic_po: Math.round(b.jistic_po),
         dodavatel_po: Math.round(b.dodavatel_po), rozuctovani: Math.round(b.rozuctovani), fve: Math.round(b.fve) },
       assumptions: (KALK.predpoklady ? KALK.predpoklady() : null)

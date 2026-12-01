@@ -310,9 +310,11 @@ var KALK_PDF = (function () {
     if (HOR[contact.horizon]) rows.push(['Časový horizont', HOR[contact.horizon]]);
     if (inp.apartments) {
       rows.push(['Počet bytů', String(inp.apartments)]);
-      rows.push(['Roční spotřeba elektřiny', inp.consumption_estimated
-        ? 'odhad z počtu bytů (' + cz(Math.round(inp.apartments * (A.spotreba_na_byt || 2200) / 1000)) + '\u00a0MWh)'
-        : cz(Math.round((inp.annual_consumption_kwh || 0) / 1000)) + '\u00a0MWh (' + (inp.monthly_advance_czk ? 'odhad ze zálohy ' + cz(inp.monthly_advance_czk) + '\u00a0Kč/měs. na byt' : 'zadáno') + ')']);
+      rows.push(['Roční spotřeba elektřiny', inp.monthly_advance_czk
+        ? cz(Math.round((inp.annual_consumption_kwh || 0) / 1000)) + '\u00a0MWh (odhad ze zálohy ' + cz(inp.monthly_advance_czk) + '\u00a0Kč/měs. na byt)'
+        : inp.consumption_estimated
+          ? 'odhad z počtu bytů (' + cz(Math.round(inp.apartments * (A.spotreba_na_byt || 2200) / 1000)) + '\u00a0MWh)'
+          : cz(Math.round((inp.annual_consumption_kwh || 0) / 1000)) + '\u00a0MWh (zadáno)']);
       rows.push(['Orientace střechy', (ORIENT[inp.orientation] || 'jih') + (inp.orientation_touched ? '' : ' (nebylo upřesněno)')]);
       rows.push(['Bateriové úložiště', inp.battery ? 's baterií' : 'bez baterie']);
       rows.push(['Sdílení elektřiny (JOM)', inp.jom ? 's JOM' : 'bez JOM']);
@@ -346,7 +348,7 @@ var KALK_PDF = (function () {
       'Všechny částky jsou včetně DPH.',
       'Výsledky jsou uvedeny jako rozpětí, protože skutečné ceny i spotřeba se dům od domu liší.',
       'Ceny a úspory vycházejí z hodnot platných v době vypracování.'
-    ].concat(inp.consumption_estimated ? ['Roční spotřeba elektřiny nebyla zadána, proto je odhadnutá z počtu bytů.'] : [])));
+    ].concat(inp.monthly_advance_czk ? ['Roční spotřeba elektřiny je odhadnutá z měsíční zálohy na elektřinu v bytě.'] : inp.consumption_estimated ? ['Roční spotřeba elektřiny nebyla zadána, proto je odhadnutá z počtu bytů.'] : [])));
     return frame('Orientační výpočet FVE', 'Orientační výpočet fotovoltaiky pro bytový dům', content, logoSvg, dateText, A.verze);
   }
 

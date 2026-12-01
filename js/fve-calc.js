@@ -81,6 +81,8 @@
     var orientVal  = radio('calcOrient');            // null = nevybráno, 'N' = nevím
     var ready = aptsTouched && (advance > 0 || (noConsump && noConsump.checked)) && !!orientVal;
     if (stepCalc) stepCalc.classList.toggle('is-empty', !ready);
+    var ctaBtn = document.getElementById('btnToForm');
+    if (ctaBtn) { ctaBtn.disabled = !ready; ctaBtn.setAttribute('aria-disabled', ready ? 'false' : 'true'); }
     if (!ready) { showEmpty(); return; }
     var apts       = parseInt(sliderApts.value, 10) || 12;
     var annualInput = advance > 0 ? KALK.spotrebaZeZalohy(apts, advance) : 0;   // kWh/rok z měsíční zálohy
@@ -151,7 +153,8 @@
         apartments: apts,
         annual_consumption_kwh: annualInput || null,
         monthly_advance_czk: advance || null,
-        consumption_estimated: !annualInput,
+        consumption_estimated: true,   // spotřeba se tu nezadává přímo: je dopočtená ze zálohy nebo odhadnutá z počtu bytů (viz consumption_source)
+        consumption_source: advance > 0 ? 'zaloha' : 'odhad_z_poctu_bytu',
         selected: ['fve'],
         orientation: orient,
         orientation_touched: orientTouched,

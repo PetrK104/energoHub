@@ -127,7 +127,7 @@ const FORMS = {
         financovani: financing[data.financing] || null,
         horizont: horizon[data.horizon] || null,
         poznamka: str(data.note, 5000) || null,
-        ...pickColumns(data.sloupce, { ...CALC_COLUMNS, vykon_kwp: 'dec' }),
+        ...pickColumns(data.sloupce, { ...CALC_COLUMNS, vykon_kwp: 'dec', zaloha_na_byt_mesicne_kc: 'int' }),
         vstupy: jsonField(data.vstupy),
         vysledek: jsonField(data.vysledek)
       };
