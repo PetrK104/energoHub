@@ -101,7 +101,7 @@ Důležité: `bot_mode` zůstává jen `active` / `disabled`. Frontend podle ně
 
 ## 9. Změny v kódu
 
-- **Nová funkce `ai-forum.js`** (hodinový běh): podle `dalsi_prispevek_at`, denního limitu a času 8–22 h napíše nejvýše jeden příspěvek za běh a založí nové vlákno z fronty. Většina běhů neudělá nic a nevolá AI.
+- **Nová funkce `ai-forum.js`** (běh každé 4 hodiny): podle `dalsi_prispevek_at`, denního limitu a času 8–22 h napíše nejvýše jeden příspěvek za běh a založí nové vlákno z fronty. Většina běhů neudělá nic a nevolá AI.
 - **`auto-reply.js`** zůstane jen pro staré vlákna (bez `ai_tema_id`) s novými pojistkami; nová vlákna nezpracovává.
 - **`_shared.js`**: výběr postavy podle tématu, odkaz na konkrétní příspěvek (`reply_to`), kontrola před uložením, shrnutí.
 - **`take-turn.js`**: reakce na člověka podle limitů 5 a 3, výběr postavy podle tématu, přepsání shrnutí.

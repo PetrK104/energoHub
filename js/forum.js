@@ -5,10 +5,19 @@
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJmbXdqY2ltZ3RwdHRnZXNoZWdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3Mjg5NDcsImV4cCI6MjEwMzMwNDk0N30.ABcxqHUj6a_OvrVmrfcI4gAC6oWjecmr71mD-kuje4Y'
   var BOT_COLORS = ['#b7f13d', '#3db4f1', '#f59e0b', '#a78bfa', '#f87171']
 
-  var FILTER_KEYWORDS = {
-    jom: ['jom', 'jednotné odběrné', 'odběrné místo'],
-    fve: ['fve', 'fotovoltaika', 'solární', 'panel']
-  }
+  // Téma vlákna: u AI vláken z pole tema, u starších podle slov v nadpisu (první shoda v tomto pořadí)
+  var TOPIC_KEYWORDS = [
+    ['dotace', ['dotac', 'nzú', 'nzu', 'úvěr', 'uver', 'příspěv']],
+    ['jom', ['jom', 'jednotné odběrné', 'odběrné místo', 'edc', 'sdíl']],
+    ['fve', ['fve', 'fotovolt', 'solár', 'panel', 'střídač']],
+    ['baterie', ['bateri', 'akumul', 'úložišt']],
+    ['tepelne-cerpadlo', ['čerpadl']],
+    ['okna-zatepleni', ['okna', 'oken', 'zatepl']],
+    ['bezpecnost', ['bezpečn', 'požár', 'hasic', 'revize']],
+    ['rozuctovani', ['rozúčt', 'vyúčt', 'rozuct']],
+    ['legislativa-svj', ['shromážd', 'svj', 'hlasován', 'stanov', 'družstv']]
+  ]
+  var TOPIC_ORDER = ['jom', 'fve', 'dotace', 'baterie', 'tepelne-cerpadlo', 'okna-zatepleni', 'legislativa-svj', 'rozuctovani', 'bezpecnost', 'ostatni']
 
   // === STATE ===
   var sb
@@ -165,10 +174,32 @@
     return session.data.session ? session.data.session.access_token : null
   }
 
-  function matchesFilter(topic) {
-    if (!activeFilter) return true
-    var t = (topic || '').toLowerCase()
-    return FILTER_KEYWORDS[activeFilter].some(function (k) { return t.indexOf(k) !== -1 })
+  function topicKey(thread) {
+    if (thread.tema && TEMA_LABELS[thread.tema]) return thread.tema
+    var t = (thread.topic || '').toLowerCase()
+    for (var i = 0; i < TOPIC_KEYWORDS.length; i++) {
+      if (TOPIC_KEYWORDS[i][1].some(function (k) { return t.indexOf(k) !== -1 })) return TOPIC_KEYWORDS[i][0]
+    }
+    return 'ostatni'
+  }
+
+  function matchesFilter(thread) {
+    return !activeFilter || topicKey(thread) === activeFilter
+  }
+
+  // Filtry = štítky témat, která se v aktuální části fóra opravdu vyskytují
+  function renderFilterTabs(threads) {
+    var box = document.getElementById('forumFilterTabs')
+    if (!box) return
+    var present = {}
+    threads.forEach(function (t) { present[topicKey(t)] = true })
+    if (activeFilter && !present[activeFilter]) activeFilter = ''
+    var html = '<button type="button" class="forum-filter-tab' + (activeFilter ? '' : ' is-active') + '" data-filter="">Vše</button>'
+    TOPIC_ORDER.forEach(function (k) {
+      if (!present[k]) return
+      html += '<button type="button" class="forum-filter-tab' + (activeFilter === k ? ' is-active' : '') + '" data-filter="' + k + '">' + escapeHtml(TEMA_LABELS[k]) + '</button>'
+    })
+    box.innerHTML = html
   }
 
   // === INIT ===
@@ -201,8 +232,6 @@
       if (forumSearch) forumSearch.value = ''
       var fsClear = document.getElementById('forumSearchClear')
       if (fsClear) fsClear.hidden = true
-      var activeTabs = document.querySelectorAll('.forum-filter-tab')
-      activeTabs.forEach(function (t) { t.classList.toggle('is-active', t.dataset.filter === '') })
       var modeLabel = document.getElementById('forumModeNavLabel')
       if (modeLabel) modeLabel.textContent = mode === 'ai' ? 'AI asistenti' : mode === 'users' ? 'Reálná diskuze' : ''
       showListView()
@@ -317,17 +346,17 @@
       })
     }
 
-    // Filtry průvodců
-    document.querySelectorAll('.forum-filter-tab').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+    // Filtry podle tématu (tlačítka se vykreslují podle vláken, proto delegace)
+    var filterBox = document.getElementById('forumFilterTabs')
+    if (filterBox) {
+      filterBox.addEventListener('click', function (e) {
+        var btn = e.target.closest('.forum-filter-tab')
+        if (!btn) return
         activeFilter = btn.dataset.filter
         currentPage = 1
-        document.querySelectorAll('.forum-filter-tab').forEach(function (b) {
-          b.classList.toggle('is-active', b === btn)
-        })
         renderThreads(allThreads)
       })
-    })
+    }
 
     // Detail
     backBtn.addEventListener('click', function () { history.back() })
@@ -773,11 +802,15 @@
   }
 
   function renderThreads(threads) {
-    var filtered = threads.filter(function (t) {
+    var inMode = threads.filter(function (t) {
       var isAiThread = t.bot_mode === 'active' || t.bot_mode === 'disabled'
       if (currentMode === 'ai'    && !isAiThread) return false
       if (currentMode === 'users' &&  isAiThread) return false
-      return matchesFilter(t.topic) &&
+      return true
+    })
+    renderFilterTabs(inMode)
+    var filtered = inMode.filter(function (t) {
+      return matchesFilter(t) &&
         (!searchQuery || (t.topic && t.topic.toLowerCase().indexOf(searchQuery) !== -1))
     })
 
@@ -814,10 +847,7 @@
           '<div class="forum-post__meta">' +
             '<span class="forum-post__meta-date">' + escapeHtml(formatDateTime(t.created_at)) + '</span>' +
             '<span class="forum-post__meta-author">' + personIcon + escapeHtml(t.ai_autor || userCache[t.created_by] || 'Anonymní') + '</span>' +
-            '<span class="fa-post-meta-right">' +
-              (TEMA_LABELS[t.tema] ? '<span class="fa-chip">' + escapeHtml(TEMA_LABELS[t.tema]) + '</span>' : '') +
-              '<span class="forum-post__meta-replies">' + bubbleIcon + '<span class="forum-post__reply-count">' + count + '</span></span>' +
-            '</span>' +
+            '<span class="forum-post__meta-replies">' + bubbleIcon + '<span class="forum-post__reply-count">' + count + '</span></span>' +
           '</div>' +
           '<div class="forum-post__quick-reply" id="qr-' + t.id + '">' +
             '<form class="forum-post__quick-reply-form" data-thread-id="' + t.id + '" novalidate>' +
@@ -883,18 +913,25 @@
         '<button class="forum-pagination__arrow" id="pgNext" aria-label="Další stránka"' + (currentPage === totalPages ? ' disabled' : '') + '>' + nextSvg + '</button>'
 
       forumPagination.querySelector('#pgPrev').addEventListener('click', function () {
-        if (currentPage > 1) { currentPage--; renderThreads(allThreads) }
+        if (currentPage > 1) { currentPage--; renderThreads(allThreads); scrollToListTop() }
       })
       forumPagination.querySelector('#pgNext').addEventListener('click', function () {
-        if (currentPage < totalPages) { currentPage++; renderThreads(allThreads) }
+        if (currentPage < totalPages) { currentPage++; renderThreads(allThreads); scrollToListTop() }
       })
       forumPagination.querySelectorAll('.forum-pagination__page').forEach(function (btn) {
         btn.addEventListener('click', function () {
           currentPage = parseInt(btn.dataset.page)
           renderThreads(allThreads)
+          scrollToListTop()
         })
       })
     }
+  }
+
+  // Po přepnutí stránky seznamu se posune na začátek seznamu (stejný odstup od horního okraje jako u detailu)
+  function scrollToListTop() {
+    var rect = viewList.getBoundingClientRect()
+    window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 160), behavior: 'smooth' })
   }
 
   function toggleQuickReply(threadId) {
@@ -958,7 +995,13 @@
 
   var TEMA_LABELS = {
     'jom': 'JOM a sdílení', 'fve': 'Fotovoltaika', 'tepelne-cerpadlo': 'Tepelná čerpadla', 'dotace': 'Dotace', 'baterie': 'Baterie',
-    'okna-zatepleni': 'Okna a zateplení', 'legislativa-svj': 'SVJ a legislativa', 'rozuctovani': 'Rozúčtování', 'bezpecnost': 'Bezpečnost'
+    'okna-zatepleni': 'Okna a zateplení', 'legislativa-svj': 'SVJ a legislativa', 'rozuctovani': 'Rozúčtování', 'bezpecnost': 'Bezpečnost',
+    'ostatni': 'Ostatní'
+  }
+
+  // Štítek tématu v detailu každého vlákna (stejné téma, podle kterého se filtruje seznam)
+  function topicLabel(thread) {
+    return TEMA_LABELS[topicKey(thread)]
   }
 
   function formatDay(iso) {
@@ -997,8 +1040,8 @@
   }
 
   function updateAiThreadUI(thread) {
-    var label = TEMA_LABELS[thread.tema]
-    threadTopicChip.textContent = label || ''
+    var label = topicLabel(thread)
+    threadTopicChip.textContent = label
     threadTopicChip.hidden = !label
     replyHint.hidden = !(thread.ai_tema_id && thread.ai_faze === 'uzavreno')
     renderSummary(thread)

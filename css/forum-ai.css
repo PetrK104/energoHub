@@ -9,9 +9,6 @@
 /* Štítek tématu: stejný vzhled a radius jako filtry fóra */
 .fa-chip{display:inline-flex;align-items:center;padding:8px 16px;border:1px solid var(--card-border);border-radius:8px;background:var(--surface-1);font:500 13px/1 var(--font-body);color:var(--text-muted);white-space:nowrap}
 
-/* Karta vlákna v seznamu: téma vpravo v řádku s počtem příspěvků */
-.fa-post-meta-right{display:flex;align-items:center;gap:12px;margin-left:auto}
-
 /* ── Shrnutí vlákna ────────────────────────────────────────────────────────────────────────── */
 /* Volitelné: ve výchozím stavu sbalené (<details> bez atributu open), aby se čtenář hned dostal k diskuzi.
    Základ převzatý z bloku .fve-insight (limetkové pozadí, levý proužek, radius 0 8px 8px 0). Odpověď je nahoře,
@@ -61,5 +58,4 @@
   .fa-summary__toggle{padding:12px var(--card-pad-s)}
   .fa-summary__body{padding:4px var(--card-pad-s) var(--card-pad-s)}
   .fa-summary__date{display:none}
-  .fa-post-meta-right{margin-left:0;width:100%}
 }
