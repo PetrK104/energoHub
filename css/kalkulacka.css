@@ -195,3 +195,9 @@
 #kalkPanel5 #sumWfNote strong{display:block;margin-bottom:var(--list-gap-s);font:600 var(--fs-lead)/var(--lh-lead) var(--font-heading);color:var(--text-white)}
 @media(max-width:760px){.thankyou-actions{flex-direction:column;align-items:stretch;gap:16px}.thankyou-actions .btn{width:100%}}
 .kalk-input-wrap>input.kalk-input{padding-right:16px}
+#kalkPanel0 .kalk-radio{position:relative;background:var(--surface-1);border:1px solid var(--border-strong);border-radius:8px;padding:0 16px;min-height:var(--field-h);box-sizing:border-box;transition:border-color .2s}
+#kalkPanel0 .kalk-radio:hover{background:var(--surface-1);border-color:rgba(255,255,255,.35)}
+#kalkPanel0 .kalk-radio:has(input:checked){background:var(--surface-1);border-color:var(--lime)}
+#kalkPanel0 .kalk-radio input[type=radio]{display:block;position:absolute;opacity:0;width:1px;height:1px;margin:0}
+#kalkPanel0 .kalk-radio:has(input:focus-visible){border-color:var(--lime);box-shadow:0 0 0 2px rgba(183,241,61,.3)}
+#kalkPanel0 .kalk-radio__body strong{font:400 16px/1 var(--font-body);color:var(--text-white)}

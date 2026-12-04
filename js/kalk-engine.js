@@ -106,7 +106,11 @@ var KALK_ENGINE = (function () {
     if (inp.vykonFix > 0) { vykon = inp.vykonFix; fveOmezeni = ''; }
     var vyroba     = vykon * KALK.FVE_VYROBA_NA_KWP * orient;
     // Využitá výroba = pevný podíl výroby (souběh se spotřebou), zbytek jsou přetoky se symbolickým výkupem
-    var vlastni_s_jom   = vyroba * podilS;
+    // S JOM: podíl využité výroby klesá s poměrem výroby ke spotřebě domu (u zastropované FVE v domě s velkou spotřebou je vyšší)
+    var pomerVyrobaSpotreba = spotreba > 0 ? vyroba / spotreba : 0;
+    // Proměnný podíl je zapnutý jen v hlavní kalkulačce (inp.promennyPodil); ostatní stránky počítají s pevným podílem
+    var podilJomVyuziti = inp.promennyPodil ? Math.min(1, KALK.vlastniPodilJom(pomerVyrobaSpotreba) + bonusBat) : podilS;
+    var vlastni_s_jom   = vyroba * podilJomVyuziti;
     var vlastni_bez_jom = vyroba * podilBez;
     // Hodnota 1 kWh z FVE: ocenění KALK.FVE_OCENENI_KWH, při ruční změně ceny elektřiny úměrně upravené
     var hodnotaKwh      = KALK.FVE_OCENENI_KWH * (cena / KALK.FVE_CENA_EL);
@@ -212,7 +216,7 @@ var KALK_ENGINE = (function () {
       uspora_jom: uspora_jom, jomBil: jomBil, naklady_bez: naklady_bez, naklady_s_jom: naklady_s_jom,
       jom_investice: jom_investice, jom_navratnost: jom_navratnost,
       vykon: vykon, vyroba: vyroba, fveOmezeni: fveOmezeni, vykonIdeal: vykonIdeal, vykonMax: vykonMax,
-      vlastni_bez_jom: vlastni_bez_jom, vlastni_s_jom: vlastni_s_jom,
+      vlastni_bez_jom: vlastni_bez_jom, vlastni_s_jom: vlastni_s_jom, podilJomVyuziti: podilJomVyuziti, pomerVyrobaSpotreba: pomerVyrobaSpotreba,
       investice_baterie: investice_baterie, investice_fve_bez_jom: investice_fve_bez_jom,
       uspora_fve: uspora_fve, uspora_fve_hruba: uspora_fve_hruba, provoz_fve: provoz_fve, uspora_celkem: uspora_celkem, uspora_bez_jom: uspora_bez_jom, investice_fve: investice_fve, navratnost_fve: navratnost_fve,
       uver: uver, uverVzorec: uverVzorec, splatnostLet: splatnostLet, splatka_mes: splatka_mes,
@@ -262,8 +266,11 @@ var KALK_ENGINE = (function () {
     var inputs = {
       schema: 2,
       apartments: inp.byty,
-      annual_consumption_kwh: extra.spotrebaOdhad ? null : _kc(inp.spotreba),
+      annual_consumption_kwh: _kc(inp.spotreba),
       consumption_estimated: !!extra.spotrebaOdhad,
+      monthly_advance_czk: extra.zaloha > 0 ? _kc(extra.zaloha) : null,
+      elevator_or_common_boiler: extra.vytah == null ? null : !!extra.vytah,
+      common_consumption_kwh: extra.spolecneKwh > 0 ? _kc(extra.spolecneKwh) : null,
       selected: kroky.map(function (k) { return k === 'zatepleni' ? 'windows' : k; }),
       orientation: extra.orientKlic || null,
       orientation_touched: !!extra.orientTouched,
@@ -343,7 +350,7 @@ var KALK_ENGINE = (function () {
     }
     var L = [];
     L.push('Vstupy: ' + inp.byty + ' bytů, roční spotřeba ' +
-      (extra.spotrebaOdhad ? 'odhadnutá (' + _cz(Math.round(inp.spotreba / 1000)) + ' MWh)' : _cz(Math.round(inp.spotreba / 1000)) + ' MWh (zadáno)') +
+      (_cz(Math.round(inp.spotreba / 1000)) + ' MWh (' + (extra.zaloha > 0 ? 'ze zálohy ' + _cz(extra.zaloha) + ' Kč/měs. na byt' : 'odhad z počtu bytů') + (extra.spolecneKwh > 0 ? ' a společné spotřeby, ' + (extra.vytah ? 'dům má výtah nebo společnou kotelnu' : 'bez výtahu a společné kotelny') : '') + ')') +
       (KALK.orientVeta(extra.orientKlic) ? ', ' + KALK.orientVeta(extra.orientKlic) + (extra.orientTouched ? '' : ' (nezměněno)') : '') +
       (inp.cenaEl ? ', cena elektřiny ' + _cz(inp.cenaEl, 2) + ' Kč/kWh' : '') + '.');
     L.push('Vybrané kroky: ' + kroky.map(function (k) { return KROKY[k]; }).join(' + ') + '.');

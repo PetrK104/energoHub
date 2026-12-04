@@ -175,9 +175,10 @@ var KALK_PDF = (function () {
     if (contact.phone) rows.push(['Telefon', contact.phone]);
     rows = rows.concat([
       ['Počet bytů', String(inp.apartments)],
-      ['Roční spotřeba elektřiny', inp.consumption_estimated
-        ? 'odhad z počtu bytů (' + cz(Math.round(inp.apartments * (A.spotreba_na_byt || 2200) / 1000)) + ' MWh)'
-        : cz(Math.round((inp.annual_consumption_kwh || 0) / 1000)) + ' MWh (zadáno)'],
+      ['Roční spotřeba elektřiny domu', cz(Math.round((inp.annual_consumption_kwh || 0) / 1000)) + '\u00a0MWh (' +
+        (inp.monthly_advance_czk ? 'odhad ze zálohy ' + cz(inp.monthly_advance_czk) + '\u00a0Kč/měs. na byt' : 'odhad z počtu bytů') +
+        (inp.common_consumption_kwh ? ' a společné spotřeby' : '') + ')'],
+      ['Výtah / společná kotelna', inp.elevator_or_common_boiler === true ? 'ano' : (inp.elevator_or_common_boiler === false ? 'ne' : 'neuvedeno')],
       ['Vybraná opatření', sel.map(function (k) { return KROK[k]; }).join(', ')]
     ]);
     if (has('fve')) {

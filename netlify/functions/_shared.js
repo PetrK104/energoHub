@@ -89,6 +89,10 @@ async function getUserFromEvent(event) {
   return data.user;
 }
 
+// Nejkratší odstup mezi dvěma po sobě jdoucími příspěvky botů ve vlákně (hodiny). Chrání před dvojí odpovědí,
+// když se funkce spustí dvakrát (plánované kolo a ruční spuštění). Příspěvek člověka odstup neovlivňuje.
+const BOT_MIN_GAP_HOURS = 12;
+
 async function botReply(supabase, thread_id) {
   // 1. Načíst vlákno
   const { data: thread, error: threadErr } = await supabase
@@ -127,7 +131,19 @@ async function botReply(supabase, thread_id) {
     const lastIdx = bots.findIndex(b => b.id === lastBotMsg.bot_id);
     nextIndex = lastIdx === -1 ? 0 : (lastIdx + 1) % bots.length;
   }
-  const bot = bots[nextIndex];
+  // Poslední příspěvek vlákna: bot nikdy neodpovídá na vlastní příspěvek a po příspěvku bota se hned nepíše znovu
+  const lastMsg = (messages || [])[(messages || []).length - 1];
+  if (lastMsg && lastMsg.sender_type === 'bot') {
+    const ageH = (Date.now() - new Date(lastMsg.created_at).getTime()) / 3600000;
+    if (ageH < BOT_MIN_GAP_HOURS) return { skipped: true, reason: 'poslední příspěvek bota je mladší než ' + BOT_MIN_GAP_HOURS + ' h' };
+  }
+  let bot = bots[nextIndex];
+  if (lastMsg && lastMsg.sender_type === 'bot' && lastMsg.bot_id === bot.id) {
+    // Na řadě by byl bot, který psal naposledy: vezme se další v pořadí, ve vláknu s jedním botem se nepíše
+    const other = bots.slice(nextIndex + 1).concat(bots.slice(0, nextIndex)).find(b => b.id !== lastMsg.bot_id);
+    if (!other) return { skipped: true, reason: 'bot by odpovídal sám sobě' };
+    bot = other;
+  }
 
   // 6. Sestavit kontext pro Claude
   const items = [{
@@ -205,13 +221,22 @@ async function botReply(supabase, thread_id) {
   const aiData = await aiResponse.json();
   const text = cleanDashes((aiData.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n'));
 
-  // 8. Uložit zprávu
+  // 8. Souběh: když mezitím (během volání AI) přibyl příspěvek bota z jiného spuštění, tento se neukládá
+  const { data: newest } = await supabase
+    .from('messages').select('created_at, sender_type').eq('thread_id', thread_id)
+    .order('created_at', { ascending: false }).limit(1).maybeSingle();
+  const loadedLast = lastMsg ? lastMsg.created_at : null;
+  if (newest && newest.sender_type === 'bot' && newest.created_at !== loadedLast) {
+    return { skipped: true, reason: 've vlákně mezitím přibyl příspěvek bota' };
+  }
+
+  // 9. Uložit zprávu
   const { error: insertErr } = await supabase.from('messages').insert({
     thread_id, sender_type: 'bot', bot_id: bot.id, text: text || '(prázdná odpověď)'
   });
   if (insertErr) throw new Error(insertErr.message);
 
-  // 9. Pokud jsme dosáhli limitu, deaktivovat bot_mode
+  // 10. Pokud jsme dosáhli limitu, deaktivovat bot_mode
   if (isLastReply) {
     await supabase.from('threads').update({ bot_mode: 'disabled' }).eq('id', thread_id);
   }
@@ -239,4 +264,4 @@ function checkBot(name, persona) {
   return null;
 }
 
-module.exports = { adminClient, getUserFromEvent, botReply, BOT_REPLY_LIMIT, BOUNDARY_INSTRUCTIONS, cleanDashes, AI_MODEL, BOT_MAX_PER_THREAD, BOT_NAME_MAX, BOT_PERSONA_MAX, isAdmin, checkBot };
+module.exports = { adminClient, getUserFromEvent, botReply, BOT_REPLY_LIMIT, BOT_MIN_GAP_HOURS, BOUNDARY_INSTRUCTIONS, cleanDashes, AI_MODEL, BOT_MAX_PER_THREAD, BOT_NAME_MAX, BOT_PERSONA_MAX, isAdmin, checkBot };

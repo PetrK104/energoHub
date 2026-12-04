@@ -1,4 +1,5 @@
 const { adminClient, getUserFromEvent, botReply } = require('./_shared');
+const { aiReact } = require('./_aiforum');
 
 async function decideShouldReply(supabase, thread_id, thread, userText) {
   const streak = thread.bot_skipped_streak || 0;
@@ -39,9 +40,15 @@ exports.handler = async (event) => {
     const supabase = adminClient();
 
     const { data: thread } = await supabase
-      .from('threads').select('bot_mode, bot_skipped_streak').eq('id', thread_id).single();
+      .from('threads').select('*').eq('id', thread_id).single();
     if (!thread || thread.bot_mode !== 'active') {
       return { statusCode: 200, body: JSON.stringify({ skipped: true, reason: 'bot_mode není active' }) };
+    }
+
+    // Nové AI vlákno (plánovač): reaguje se podle limitů 5 a 3, postavy volí _aiforum.js
+    if (thread.ai_tema_id) {
+      const result = await aiReact(supabase, thread, user.id);
+      return { statusCode: 200, body: JSON.stringify(result) };
     }
 
     if (user_text !== undefined && user_text !== null) {

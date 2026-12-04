@@ -22,6 +22,12 @@ var KALK = {
   FVE_PROVOZ_MIN:    3000,
   // Společné prostory: roční spotřeba na byt a podíl, který pokryje FVE přímo (ODHAD, K OVĚŘENÍ); jen pro rozpis úspory
   SPOLECNE_KWH_NA_BYT: 300,
+  // Společná spotřeba domu (hlavní kalkulačka): ODHAD, K OVĚŘENÍ. Výtah nebo společná kotelna / VZT: +300 kWh na byt a rok, bez nich +120.
+  SPOLECNA_SPOTREBA_VYTAH_KWH_NA_BYT: 300,
+  SPOLECNA_SPOTREBA_BEZ_VYTAHU_KWH_NA_BYT: 120,
+  // Podíl vyrobené elektřiny využitý v domě s JOM (bez baterie) klesá s poměrem výroby ke spotřebě r: podíl = A − B × r, v mezích MIN až MAX.
+  // Při r = 0,6 (standardní dimenzování) vychází 60 % jako FVE_VLASTNI_PODIL. ODHAD, K OVĚŘENÍ z hodinových profilů.
+  FVE_PODIL_A: 0.87, FVE_PODIL_B: 0.45, FVE_PODIL_MIN: 0.35, FVE_PODIL_MAX: 0.85,
   SPOLECNE_PODIL:    0.5,
   // Koeficient výnosu podle orientace střechy (jedna tabulka pro všechny nástroje)
   // Klíče JZ a Z zůstávají kvůli starým odkazům a uloženým poptávkám, ve výběru se nabízejí sloučené (JV = JV / JZ, V = V / Z).
@@ -120,13 +126,13 @@ KALK.orientVeta = function (k) {
   return n ? (k === 'P' ? n : 'orientace střechy ' + n) : '';
 };
 
-// Odkaz do hlavní kalkulačky s předvyplněnými údaji (parametry v adrese): byty, spotreba, orientace, reseni (jom,fve,tc,okna)
+// Odkaz do hlavní kalkulačky s předvyplněnými údaji (parametry v adrese): byty, zaloha, orientace, reseni (jom,fve,tc,okna)
 KALK.odkazKalkulacka = function (o) {
   o = o || {};
   var q = [];
   var byty = Math.round(o.byty);
   if (byty >= KALK.BYTY_MIN) q.push('byty=' + Math.min(byty, KALK.BYTY_MAX));
-  if (o.spotreba > 0) q.push('spotreba=' + Math.round(o.spotreba));
+  if (o.zaloha > 0) q.push('zaloha=' + Math.round(o.zaloha));
   if (o.orientace && KALK.ORIENT[o.orientace]) q.push('orientace=' + o.orientace);
   if (o.reseni && o.reseni.length) q.push('reseni=' + o.reseni.join(','));
   return 'kalkulacka.html' + (q.length ? '?' + q.join('&') : '');
@@ -149,18 +155,28 @@ document.addEventListener('click', function (e) {
 KALK.nactiParametry = function (search) {
   var sp;
   try { sp = new URLSearchParams(search || ''); } catch (e) { return null; }
-  var r = { byty: 0, spotreba: 0, orientace: '', reseni: [] };
+  var r = { byty: 0, zaloha: 0, orientace: '', reseni: [] };
   var b = parseInt(sp.get('byty'), 10);
   if (b >= KALK.BYTY_MIN) r.byty = Math.min(b, KALK.BYTY_MAX);
-  var sa = parseInt(sp.get('spotreba'), 10);
-  if (sa >= 1000 && sa <= 2000000) r.spotreba = sa;
+  var za = parseInt(sp.get('zaloha'), 10);
+  if (za >= 300 && za <= 10000) r.zaloha = za;
   var o = sp.get('orientace');
   if (o && KALK.ORIENT[o]) r.orientace = o;
   var map = { jom: 'jom', fve: 'fve', tc: 'tc', teplo: 'tc', okna: 'zatepleni', zatepleni: 'zatepleni' };
   (sp.get('reseni') || '').split(',').forEach(function (k) {
     if (map[k] && r.reseni.indexOf(map[k]) === -1) r.reseni.push(map[k]);
   });
-  return (r.byty || r.spotreba || r.orientace || r.reseni.length) ? r : null;
+  return (r.byty || r.zaloha || r.orientace || r.reseni.length) ? r : null;
+};
+
+// Podíl vyrobené elektřiny využitý v domě s JOM podle poměru výroby ke spotřebě domu (r = výroba / spotřeba), bez baterie.
+KALK.vlastniPodilJom = function (r) {
+  if (!(r > 0)) return KALK.FVE_VLASTNI_PODIL;
+  return Math.min(KALK.FVE_PODIL_MAX, Math.max(KALK.FVE_PODIL_MIN, KALK.FVE_PODIL_A - KALK.FVE_PODIL_B * r));
+};
+// Společná spotřeba domu (kWh/rok): výtah, osvětlení, kotelna, čerpadla; v zálohách bytů není (platí ji SVJ).
+KALK.spolecnaSpotreba = function (byty, vytah) {
+  return Math.round(byty * (vytah ? KALK.SPOLECNA_SPOTREBA_VYTAH_KWH_NA_BYT : KALK.SPOLECNA_SPOTREBA_BEZ_VYTAHU_KWH_NA_BYT));
 };
 
 // Nejistoty jednotlivých vstupů (± podíl). Základ = ceny nabídek a nepřesnost modelu, když uživatel zná všechno.
@@ -258,7 +274,7 @@ KALK.tcInvestice = function (byty) {
 
 // Verze výpočtu a snímek předpokladů. Ukládá se spolu s poptávkou (Supabase), aby šlo zpětně poznat,
 // z jakých cen a konstant byl výsledek spočítaný. Při změně cen nebo vzorců zvyšte KALK.VERZE.
-KALK.VERZE = '2026-11-27e';
+KALK.VERZE = '2026-12-02a';
 KALK.predpoklady = function () {
   var ceny = (typeof KALK_CENY !== 'undefined') ? KALK_CENY : null;
   return {
@@ -294,6 +310,10 @@ KALK.predpoklady = function () {
     provoz_fve_min_kc: KALK.FVE_PROVOZ_MIN,
     spolecne_kwh_na_byt: KALK.SPOLECNE_KWH_NA_BYT,
     spolecne_podil: KALK.SPOLECNE_PODIL,
+    spolecna_spotreba_vytah_kwh_na_byt: KALK.SPOLECNA_SPOTREBA_VYTAH_KWH_NA_BYT,
+    spolecna_spotreba_bez_vytahu_kwh_na_byt: KALK.SPOLECNA_SPOTREBA_BEZ_VYTAHU_KWH_NA_BYT,
+    vlastni_podil_a: KALK.FVE_PODIL_A,
+    vlastni_podil_b: KALK.FVE_PODIL_B,
     // Spotřeba ze zálohy (FVE kalkulačka): odečtené stálé platby bytu za měsíc vč. DPH
     stale_platby_bytu_mesic_kc: KALK.stalePlatbyBytuMesic ? KALK.stalePlatbyBytuMesic() : null,
     // Ceny JOM z ceníku (dotazník JOM a úspora JOM v kalkulačkách), bez DPH

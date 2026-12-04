@@ -188,7 +188,7 @@
     elSavingsMth.textContent  = savMMin.toLocaleString('cs-CZ') + ' – ' + savMMax.toLocaleString('cs-CZ');  // od 1 000 s mezerou
 
     var toMain = document.getElementById('calcToMain');
-    KALK.nastavOdkaz(toMain, { byty: apts, spotreba: annualInput, orientace: orientTouched ? orient : '', reseni: hasJom ? ['fve', 'jom'] : ['fve'] });
+    KALK.nastavOdkaz(toMain, { byty: apts, zaloha: advance, orientace: orientTouched ? orient : '', reseni: hasJom ? ['fve', 'jom'] : ['fve'] });
 
     var elRange = document.getElementById('calcRangeNote');
     if (elRange) {

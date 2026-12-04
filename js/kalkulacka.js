@@ -1,7 +1,8 @@
 (function () {
 
   var state = {
-    byty: 0, spotreba: 0,
+    byty: 0, spotreba: 0,   // spotreba = roční spotřeba domu vč. společné (kWh)
+    zaloha: 0, vytah: null, spolecneKwh: 0,
     fveOrientace: 1.0,
     fveOrientaceKlic: 'J',
     orientTouched: false,
@@ -198,7 +199,7 @@
   var lastInp = null;
   function calculate() {
     // Jedno pravidlo rozpětí: neznámé vstupy = odhadnutá spotřeba a nezměněná orientace střechy
-    RP = KALK.rozpeti([state.spotrebaOdhad ? 'spotreba' : '', state.orientTouched ? '' : 'orientace']);
+    RP = KALK.rozpeti([state.zaloha > 0 ? 'zaloha' : 'spotreba', state.orientTouched ? '' : 'orientace']);
     state.rozpeti = RP;
     state.rozpetiJom = KALK.rozpeti([state.jomDistributor ? '' : 'distributor', state.jomPripojeni ? '' : 'pripojeni']);
     lastInp = {
@@ -206,6 +207,7 @@
       rozpetiJom: state.rozpetiJom,
       byty: state.byty,
       spotreba: state.spotreba,
+      promennyPodil: true,
       orient: state.fveOrientace,
       cenaEl: state.fveCenaEl,
       jomZona: state.jomDistributor,
@@ -776,7 +778,7 @@ document.querySelectorAll('.kalk-input-wrap').forEach(function (wrap) {
 });
 // Po opuštění pole se číslo přeformátuje (700 000, 6,5); spárované pole se přepíše stejnou hodnotou
 (function () {
-  var cfg = { tcNakladyInput: 'int', zatNakladyInput: 'int', kalkSpotreba: 'int', fveCenaEl: 'dec', tcCenaEl: 'dec', zatPlochaInput: 'dec' };
+  var cfg = { tcNakladyInput: 'int', zatNakladyInput: 'int', kalkZaloha: 'int', fveCenaEl: 'dec', tcCenaEl: 'dec', zatPlochaInput: 'dec' };
   var partner = { tcNakladyInput: 'zatNakladyInput', zatNakladyInput: 'tcNakladyInput', fveCenaEl: 'tcCenaEl', tcCenaEl: 'fveCenaEl' };
   Object.keys(cfg).forEach(function (id) {
     var el = document.getElementById(id);
@@ -887,9 +889,9 @@ document.querySelectorAll('.kalk-input-wrap').forEach(function (wrap) {
     try { sessionStorage.removeItem('eh_prefill'); } catch (err) {}
     var p = KALK.nactiParametry(qs);
     if (!p) return;
-    var bytyEl = document.getElementById('kalkByty'), spotEl = document.getElementById('kalkSpotreba'), sel = document.getElementById('fveOrientace');
+    var bytyEl = document.getElementById('kalkByty'), spotEl = document.getElementById('kalkZaloha'), sel = document.getElementById('fveOrientace');
     if (p.byty && bytyEl) bytyEl.value = p.byty;
-    if (p.spotreba && spotEl) spotEl.value = nf(p.spotreba);
+    if (p.zaloha && spotEl) spotEl.value = nf(p.zaloha);
     if (p.orientace && sel) { sel.value = KALK.orientVolba(p.orientace); state.orientTouched = true; }
     p.reseni.forEach(function (key) {
       var card = document.querySelector('.kalk-select-card[data-key="' + key + '"]');
@@ -897,7 +899,7 @@ document.querySelectorAll('.kalk-input-wrap').forEach(function (wrap) {
       if (cb) { cb.checked = true; cb.dispatchEvent(new Event('change', { bubbles: true })); }
     });
     var note = document.getElementById('kalkPrefillNote');
-    if (note && (p.byty || p.spotreba)) note.hidden = false;
+    if (note && (p.byty || p.zaloha)) note.hidden = false;
   })();
 
   // Pokračovat ze selection → základní údaje
@@ -941,38 +943,56 @@ document.querySelectorAll('.kalk-input-wrap').forEach(function (wrap) {
   }
   var bytyHintEl = document.getElementById('kalkByty');
   if (bytyHintEl) { bytyHintEl.addEventListener('input', updateNakladyHint); updateNakladyHint(); }
-  KALK.vazNapovedu(['kalkByty'], ['kalkSpotreba'], KALK.SPOTREBA_NA_BYT, 5000, 85000);
-
-  ['kalkByty', 'kalkSpotreba'].forEach(function (id) {
+  ['kalkByty', 'kalkZaloha'].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.addEventListener('input', function () { setFieldError(id, id + 'Err', ''); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="kalkVytah"]'), function (r) {
+    r.addEventListener('change', function () {
+      var err = document.getElementById('kalkVytahErr');
+      if (err) { err.textContent = ''; err.hidden = true; }
+    });
   });
 
   // Ověří a uloží základní údaje; při chybě ukáže hlášku a zaostří chybné pole
   function applyBasic() {
     var bytyEl    = document.getElementById('kalkByty');
-    var spotEl    = document.getElementById('kalkSpotreba');
+    var zalohaEl  = document.getElementById('kalkZaloha');
+    var vytahEl   = document.querySelector('input[name="kalkVytah"]:checked');
+    var vytahErr  = document.getElementById('kalkVytahErr');
 
-    var byty     = parseInt(bytyEl && bytyEl.value, 10);
-    var spotreba = Math.round(parseNum(spotEl && spotEl.value));
+    var byty   = parseInt(bytyEl && bytyEl.value, 10);
+    var zaloha = Math.round(parseNum(zalohaEl && zalohaEl.value));
 
     setFieldError('kalkByty', 'kalkBytyErr', '');
-    setFieldError('kalkSpotreba', 'kalkSpotrebaErr', '');
+    setFieldError('kalkZaloha', 'kalkZalohaErr', '');
+    if (vytahErr) { vytahErr.textContent = ''; vytahErr.hidden = true; }
     if (!byty || byty < KALK.BYTY_MIN || byty > KALK.BYTY_MAX) {
       setFieldError('kalkByty', 'kalkBytyErr', byty > KALK.BYTY_MAX
         ? 'Kalkulačka počítá domy do ' + KALK.BYTY_MAX + ' bytů.'
         : 'Zadejte počet bytů, nejméně ' + KALK.BYTY_MIN + '.');
       bytyEl && bytyEl.focus(); return false;
     }
-    // Spotřeba je nepovinná: bez zadání se odhadne z počtu bytů
-    if (spotEl && spotEl.value && (!spotreba || spotreba < 1000 || spotreba > 2000000)) {
-      setFieldError('kalkSpotreba', 'kalkSpotrebaErr', 'Zadejte roční spotřebu od 1 000 do 2 000 000 kWh, případně pole nechte prázdné.');
-      spotEl.focus(); return false;
+    // Výtah / společná kotelna: povinná volba Ano / Ne
+    if (!vytahEl) {
+      if (vytahErr) { vytahErr.textContent = 'Vyberte, zda dům má výtah nebo společnou kotelnu.'; vytahErr.hidden = false; }
+      var firstRadio = document.querySelector('input[name="kalkVytah"]');
+      if (firstRadio) firstRadio.focus();
+      return false;
+    }
+    // Záloha je nepovinná: bez zadání se spotřeba bytů odhadne z počtu bytů
+    if (zalohaEl && zalohaEl.value && (!zaloha || zaloha < 300 || zaloha > 10000)) {
+      setFieldError('kalkZaloha', 'kalkZalohaErr', 'Zadejte měsíční zálohu od 300 do 10 000 Kč, případně pole nechte prázdné.');
+      zalohaEl.focus(); return false;
     }
 
-    state.byty     = byty;
-    state.spotrebaOdhad = !spotreba;
-    state.spotreba = spotreba || byty * KALK.SPOTREBA_NA_BYT;
+    state.byty    = byty;
+    state.zaloha  = zaloha || 0;
+    state.vytah   = vytahEl.value === 'ano';
+    state.spotrebaOdhad = !zaloha;
+    var spotrebaByty = zaloha ? KALK.spotrebaZeZalohy(byty, zaloha) : byty * KALK.SPOTREBA_NA_BYT;
+    state.spolecneKwh = KALK.spolecnaSpotreba(byty, state.vytah);
+    state.spotreba = spotrebaByty + state.spolecneKwh;
 
     calculate();
     return true;
@@ -1055,6 +1075,9 @@ document.querySelectorAll('.kalk-input-wrap').forEach(function (wrap) {
       var consentEl = document.getElementById('kalkConsentText');
       var ulozeno = KALK_ENGINE.exportUlozeni(lastInp, results, {
         spotrebaOdhad: !!state.spotrebaOdhad,
+        zaloha: state.zaloha,
+        vytah: state.vytah,
+        spolecneKwh: state.spolecneKwh,
         orientKlic: state.fveOrientaceKlic,
         jomDistributor: state.jomDistributor,
         jomPripojeni: state.jomPripojeni,

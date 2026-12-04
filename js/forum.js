@@ -62,6 +62,9 @@
 
   var backBtn         = document.getElementById('backBtn')
   var threadHeader    = document.getElementById('threadHeader')
+  var threadSummary   = document.getElementById('threadSummary')
+  var threadTopicChip = document.getElementById('threadTopicChip')
+  var replyHint       = document.getElementById('replyHint')
   var botBar          = document.getElementById('botBar')
   var botModeLabel    = document.getElementById('botModeLabel')
   var toggleBotBtn    = document.getElementById('toggleBotBtn')
@@ -752,7 +755,7 @@
 
     var result = await sb
       .from('threads')
-      .select('id, topic, body, bot_mode, created_at, created_by, messages(id, text, sender_type, created_at)')
+      .select('id, topic, body, bot_mode, created_at, created_by, tema, ai_tema_id, ai_faze, ai_autor, ai_shrnuti, ai_shrnuti_at, messages(id, text, sender_type, created_at)')
       .order('created_at', { ascending: false })
 
     forumLoading.hidden = true
@@ -810,8 +813,11 @@
           (preview ? '<p class="forum-post__preview">' + preview + '</p>' : '') +
           '<div class="forum-post__meta">' +
             '<span class="forum-post__meta-date">' + escapeHtml(formatDateTime(t.created_at)) + '</span>' +
-            '<span class="forum-post__meta-author">' + personIcon + escapeHtml(userCache[t.created_by] || 'Anonymní') + '</span>' +
-            '<span class="forum-post__meta-replies">' + bubbleIcon + '<span class="forum-post__reply-count">' + count + '</span></span>' +
+            '<span class="forum-post__meta-author">' + personIcon + escapeHtml(t.ai_autor || userCache[t.created_by] || 'Anonymní') + '</span>' +
+            '<span class="fa-post-meta-right">' +
+              (TEMA_LABELS[t.tema] ? '<span class="fa-chip">' + escapeHtml(TEMA_LABELS[t.tema]) + '</span>' : '') +
+              '<span class="forum-post__meta-replies">' + bubbleIcon + '<span class="forum-post__reply-count">' + count + '</span></span>' +
+            '</span>' +
           '</div>' +
           '<div class="forum-post__quick-reply" id="qr-' + t.id + '">' +
             '<form class="forum-post__quick-reply-form" data-thread-id="' + t.id + '" novalidate>' +
@@ -948,10 +954,85 @@
     history.pushState({ threadId: thread.id }, '', '#' + thread.id)
   }
 
+  // === AI VLÁKNA: téma, shrnutí, stav ===
+
+  var TEMA_LABELS = {
+    'jom': 'JOM a sdílení', 'fve': 'Fotovoltaika', 'tepelne-cerpadlo': 'Tepelná čerpadla', 'dotace': 'Dotace', 'baterie': 'Baterie',
+    'okna-zatepleni': 'Okna a zateplení', 'legislativa-svj': 'SVJ a legislativa', 'rozuctovani': 'Rozúčtování', 'bezpecnost': 'Bezpečnost'
+  }
+
+  function formatDay(iso) {
+    var d = new Date(iso)
+    return d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getFullYear()
+  }
+
+  // Shrnutí je uložené jako JSON { lead, body[], links[{href,label}] }. Odkazy jen na stránky webu (relativní .html).
+  function renderSummary(thread) {
+    var data = null
+    try { data = thread.ai_shrnuti ? JSON.parse(thread.ai_shrnuti) : null } catch (e) { data = null }
+    var wasOpen = !!(threadSummary.firstElementChild && threadSummary.firstElementChild.open)
+    if (!data || !data.lead) { threadSummary.innerHTML = ''; return }
+    var items = (data.body || []).map(function (b) {
+      return '<li><span class="ms-icon" aria-hidden="true">check</span><span>' + escapeHtml(b) + '</span></li>'
+    }).join('')
+    var links = (data.links || []).filter(function (l) { return /^[a-z0-9\-\/]+\.html$/i.test(l.href) }).map(function (l) {
+      return '<a class="fa-link" href="' + escapeHtml(l.href) + '">' + escapeHtml(l.label) + ' <span aria-hidden="true">→</span></a>'
+    }).join('')
+    threadSummary.innerHTML =
+      '<details class="fa-summary"' + (wasOpen ? ' open' : '') + '>' +
+        '<summary class="fa-summary__toggle">' +
+          '<span class="fa-summary__title">Shrnutí vlákna</span>' +
+          '<span class="fa-summary__toggle-right">' +
+            (thread.ai_shrnuti_at ? '<span class="fa-summary__date">Aktualizováno ' + escapeHtml(formatDay(thread.ai_shrnuti_at)) + '</span>' : '') +
+            '<span class="ms-icon fa-summary__chevron" aria-hidden="true">expand_more</span>' +
+          '</span>' +
+        '</summary>' +
+        '<div class="fa-summary__body">' +
+          '<p class="fa-summary__lead">' + escapeHtml(data.lead) + '</p>' +
+          (items ? '<ul class="fa-summary__list">' + items + '</ul>' : '') +
+          (links ? '<div class="fa-summary__more"><span class="fa-summary__more-label">Kde se dočtete víc</span><div class="fa-summary__links">' + links + '</div></div>' : '') +
+          '<p class="fa-summary__note">Shrnutí vytvořil AI asistent z obsahu diskuze a podkladů webu. Při novém příspěvku se aktualizuje.</p>' +
+        '</div>' +
+      '</details>'
+  }
+
+  function updateAiThreadUI(thread) {
+    var label = TEMA_LABELS[thread.tema]
+    threadTopicChip.textContent = label || ''
+    threadTopicChip.hidden = !label
+    replyHint.hidden = !(thread.ai_tema_id && thread.ai_faze === 'uzavreno')
+    renderSummary(thread)
+  }
+
+  var typingEl = null
+  function showTyping() {
+    hideTyping()
+    typingEl = document.createElement('div')
+    typingEl.className = 'forum-message forum-message--bot'
+    typingEl.innerHTML =
+      '<div class="forum-message__avatar">' + AVATAR_ICON + '</div>' +
+      '<div class="forum-message__content"><div class="fa-typing-text"><span>Asistent píše odpověď</span>' +
+      '<span class="fa-dots" aria-hidden="true"><i></i><i></i><i></i></span></div></div>'
+    appendMessageEl(typingEl)
+    scrollMessages()
+  }
+  function hideTyping() {
+    if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl)
+    typingEl = null
+  }
+  function showLimitNote() {
+    var el = document.createElement('div')
+    el.className = 'fa-note'
+    el.innerHTML = '<span class="ms-icon" aria-hidden="true">info</span><p><strong>Asistenti už v tomto vláknu odpověděli na maximum dotazů.</strong> Můžete psát dál, odpoví vám ostatní uživatelé. Nový dotaz založte jako samostatné vlákno.</p>'
+    appendMessageEl(el)
+    scrollMessages()
+  }
+
   function renderThreadHeader(thread) {
     var canDelete  = currentUser && (currentUser.id === thread.created_by || currentRole === 'admin')
-    var authorName = userCache[thread.created_by] || 'Anonymní'
+    var authorName = thread.ai_autor || userCache[thread.created_by] || 'Anonymní'
 
+    updateAiThreadUI(thread)
     threadHeader.innerHTML =
       '<h1 class="forum-question__title">' + escapeHtml(thread.topic) + '</h1>' +
       (thread.body ? '<p class="forum-question__body">' + escapeHtml(thread.body) + '</p>' : '') +
@@ -1013,7 +1094,9 @@
     el.className = 'forum-message forum-message--' + (isHuman ? 'human' : 'bot')
     if (!isHuman) el.style.setProperty('--bot-color', botColor)
 
-    var isThreadAuthor = isHuman && currentThread && msg.user_id === currentThread.created_by
+    var isThreadAuthor = !!currentThread && (isHuman
+      ? msg.user_id === currentThread.created_by
+      : !!currentThread.ai_autor && botName === currentThread.ai_autor)
     var senderClass = 'forum-message__sender' + (isThreadAuthor ? ' forum-message__sender--author' : '')
 
     el.innerHTML =
@@ -1048,12 +1131,23 @@
             var botRes = await sb.from('bots').select('name, color').eq('id', msg.bot_id).single()
             if (botRes.data) msg.bots = botRes.data
           }
+          if (msg.sender_type === 'bot') hideTyping()
           appendMessageEl(buildMessageEl(msg))
           scrollMessages()
           if (msg.sender_type === 'bot' && autoStartTurns > 0) {
             autoStartTurns--
             setTimeout(function () { if (currentThread) maybeTriggerBot() }, 1500)
           }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'threads', filter: 'id=eq.' + threadId },
+        function (payload) {
+          if (!currentThread || String(currentThread.id) !== String(threadId)) return
+          var n = payload.new || {}
+          ;['ai_shrnuti', 'ai_shrnuti_at', 'ai_faze', 'bot_mode'].forEach(function (k) { if (k in n) currentThread[k] = n[k] })
+          updateAiThreadUI(currentThread)
         }
       )
       .subscribe()
@@ -1112,19 +1206,26 @@
     var body = { thread_id: currentThread.id }
     if (userText !== undefined) body.user_text = userText
 
+    var isAi = !!currentThread.ai_tema_id
+    if (isAi && userText !== undefined) showTyping()
     try {
       var r = await fetch('/.netlify/functions/take-turn', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
         body:    JSON.stringify(body)
       })
+      var d = await r.json().catch(function () { return {} })
       if (!r.ok) {
-        var d = await r.json().catch(function () { return {} })
         replyError.textContent = 'Bot nereagoval: ' + (d.error || 'HTTP ' + r.status)
         replyError.hidden = false
+      } else if (isAi && d.skipped && /limit/i.test(d.reason || '')) {
+        hideTyping()
+        showLimitNote()
       }
     } catch (err) {
       console.error('take-turn error:', err)
+    } finally {
+      if (isAi) hideTyping()
     }
   }
 

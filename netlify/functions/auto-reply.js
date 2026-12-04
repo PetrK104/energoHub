@@ -1,15 +1,15 @@
 const { schedule } = require('@netlify/functions');
-const { adminClient, botReply, BOT_REPLY_LIMIT } = require('./_shared');
+const { adminClient, botReply, BOT_REPLY_LIMIT, BOT_MIN_GAP_HOURS } = require('./_shared');
 
 const STALE_REPLY_DAYS = 2;          // vlákno s odpověďmi je „staré“ po 2 dnech bez aktivity (dřív 3 dny)
-const MIN_GAP_HOURS = 6;             // záložní výběr: nejmenší odstup od poslední zprávy ve vlákně
+const MIN_GAP_HOURS = BOT_MIN_GAP_HOURS;   // nejmenší odstup od posledního příspěvku bota ve vlákně (stejné pravidlo jako v botReply)
 const MAX_THREADS_PER_RUN = 3;
 
 const handler = async () => {
   const supabase = adminClient();
 
   const { data: threads, error: threadsErr } = await supabase
-    .from('threads').select('*').eq('bot_mode', 'active');
+    .from('threads').select('*').eq('bot_mode', 'active').is('ai_tema_id', null);   // nová AI vlákna řídí ai-forum.js
   if (threadsErr) {
     // Chyba databáze se nesmí tvářit jako „žádná vlákna“
     console.error('[auto-reply] Chyba při načtení vláken:', threadsErr.message);
@@ -57,9 +57,18 @@ const handler = async () => {
     }
 
     const { data: lastMsg } = await supabase
-      .from('messages').select('created_at').eq('thread_id', thread.id)
+      .from('messages').select('created_at, sender_type').eq('thread_id', thread.id)
       .order('created_at', { ascending: false }).limit(1).maybeSingle();
     const lastActivity = lastMsg ? lastMsg.created_at : thread.created_at;
+    // Poslední příspěvek je bota a vlákno má jen jednoho bota: odpověď by byla bota sobě, počká se na člověka
+    if (lastMsg && lastMsg.sender_type === 'bot' && botsInThread === 1) {
+      console.log('[auto-reply] Vlákno', thread.id, 'má jednoho bota a ten psal naposledy, přeskakuji.');
+      continue;
+    }
+    // Po příspěvku bota se nepíše dřív než za BOT_MIN_GAP_HOURS
+    if (lastMsg && lastMsg.sender_type === 'bot' && new Date(lastActivity).getTime() > Date.now() - MIN_GAP_HOURS * 3600 * 1000) {
+      continue;
+    }
     lastActivityOf.set(thread.id, lastActivity);
     if (lastActivity < replyCutoff) {
       staleThreads.push(thread);
