@@ -144,7 +144,7 @@
   .jom-savings__row{grid-template-columns:1fr;grid-template-rows:auto;row-gap:12px}
   .jom-savings__row-label{grid-column:auto;font-size:var(--fs-lead)}
   .jom-savings__row-track{height:12px}
-  .jom-savings__row-val{font-weight:700;font-size:var(--h3-sm);color:var(--text-white);order:3;text-align:left}
+  .jom-savings__row-val{font-weight:700;font-size:var(--h3-sm);color:var(--text-white);order:3;text-align:right}
 }
 
 /* Ukázkový příklad: popis vlevo, přepínač JOM / JOM + FVE vpravo na stejném řádku */

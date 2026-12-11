@@ -218,6 +218,9 @@
         form.hidden = true;
         thanks.hidden = false;
         var fs = document.getElementById('fveStepper'); if (fs) fs.style.display = 'none';
+        // Po odeslání zůstane vidět jen poděkování: schová se hlavička, výsledky i souhrn zadání
+        var hd = document.querySelector('#kalkulacka .fve-calc__header'); if (hd) hd.style.display = 'none';
+        Array.prototype.forEach.call(thanks.parentElement.children, function (c) { if (c !== thanks) c.style.display = 'none'; });
         var tt = thanks.querySelector('.fve-form__thanks-title'); if (tt) { tt.setAttribute('tabindex', '-1'); tt.focus(); }
       }).catch(function (err) {
         ui.fail(err.message);

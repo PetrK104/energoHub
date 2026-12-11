@@ -86,14 +86,17 @@
   var use = $('quizUse'), sw = $('quizUseSwitch'), custom = $('quizUseCustom');
   if (use && sw && custom) {
     var own = Array.prototype.filter.call(use.options, function (o) { return o.value === 'vlastni'; })[0];
-    if (own) own.hidden = true;
+    // Mobilní prohlížeče ignorují option.hidden, proto se možnost z dropdownu úplně odebere a vrací se jen při zapnutém přepínači
+    if (own && own.parentNode) own.parentNode.removeChild(own);
     var prev = '';
     var apply = function () {
       if (sw.checked) {
         if (use.value !== 'vlastni') prev = use.value;
+        if (own && !own.parentNode) use.appendChild(own);
         use.value = 'vlastni';
       } else if (use.value === 'vlastni') {
         use.value = prev;
+        if (own && own.parentNode) own.parentNode.removeChild(own);
       }
       use.dispatchEvent(new Event('change', { bubbles: true }));
       use.hidden = sw.checked;

@@ -476,6 +476,7 @@
       $('quizPanel2').hidden = true;
       $('quizThankyou').hidden = false;
       var st = root.querySelector('.jom-quiz__stepper'); if (st) st.style.display = 'none';
+      ['.jom-quiz__header', '.jom-quiz__disclaimer'].forEach(function (sel) { var el = root.querySelector(sel); if (el) el.style.display = 'none'; });
       var t = root.querySelector('.jom-quiz__thankyou-title'); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
     }).catch(function (err) { ui.fail(err.message); });
   });
