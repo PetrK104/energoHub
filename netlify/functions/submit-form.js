@@ -117,9 +117,7 @@ const FORMS = {
       const c = common(data);
       const row = {
         ...commonColumns(c, data),
-        ulice: str(data.street, 200),
-        mesto: str(data.city, 200) || null,
-        psc: str(data.zip, 10).replace(/\s/g, '').slice(0, 5) || null,
+        adresa: str(data.address, 200),
         poznamka: str(data.note, 5000) || null,
         ...pickColumns(data.sloupce, {
           ...CALC_COLUMNS, vykon_kwp: 'dec', zaloha_na_byt_mesicne_kc: 'int',
@@ -130,8 +128,7 @@ const FORMS = {
         vstupy: jsonField(data.vstupy),
         vysledek: jsonField(data.vysledek)
       };
-      if (!row.jmeno || !row.email || !row.ulice) return { error: 'Vyplňte všechna povinná pole' };
-      if (row.psc && !/^[0-9]{5}$/.test(row.psc)) return { error: 'PSČ musí mít 5 číslic' };
+      if (!row.jmeno || !row.email || !row.adresa) return { error: 'Vyplňte všechna povinná pole' };
       const consent = withConsent(row, data);
       if (consent.error) return consent;
       return { row };
@@ -145,7 +142,7 @@ const FORMS = {
       const c = common(data);
       const row = {
         ...commonColumns(c, data),
-        adresa_budovy: str(data.address, 200),
+        adresa: str(data.address, 200),
         ...pickColumns(data.sloupce, {
           pocet_bytu: 'int', verze_vypoctu: 'text',
           vyhodnoceni: ['vysoká', 'střední', 'nízká'],
@@ -164,7 +161,7 @@ const FORMS = {
         vysledek: jsonField(data.vysledek)
       };
       if (!row.jmeno || !row.email) return { error: 'Vyplňte jméno a e-mail' };
-      if (!row.adresa_budovy) return { error: 'Vyplňte adresu budovy' };
+      if (!row.adresa) return { error: 'Vyplňte adresu budovy' };
       const consent = withConsent(row, data);
       if (consent.error) return consent;
       return { row };

@@ -293,7 +293,7 @@ var KALK_PDF = (function () {
   }
 
   // ── FVE průvodce ──
-  // u = { inputs, result }, contact = { name, email, phone, street, city, zip, note }
+  // u = { inputs, result }, contact = { name, email, phone, address, note }
   function buildFve(u, logoSvg, dateText, contact) {
     contact = contact || {};
     var inp = u.inputs || {}, res = u.result || {}, f = res.fve, cmp = res.comparison, A = inp.assumptions || {};
@@ -302,7 +302,7 @@ var KALK_PDF = (function () {
     if (contact.name) rows.push(['Jméno a příjmení', contact.name]);
     if (contact.email) rows.push(['E-mail', contact.email]);
     if (contact.phone) rows.push(['Telefon', contact.phone]);
-    if (contact.street || contact.city) rows.push(['Adresa budovy', [contact.street, [contact.zip, contact.city].filter(Boolean).join(' ')].filter(Boolean).join(', ')]);
+    if (contact.address) rows.push(['Adresa budovy', contact.address]);
     if (inp.apartments) {
       rows.push(['Počet bytů', String(inp.apartments)]);
       rows.push(['Roční spotřeba elektřiny', inp.monthly_advance_czk

@@ -20,6 +20,15 @@ function cleanDashes(text) {
     .trim();
 }
 
+// Když model narazí na limit délky (stop_reason max_tokens), odpověď je useknutá uprostřed věty.
+// Takový text se nikdy nezveřejňuje celý: ořízne se po poslední dokončenou větu.
+function finishText(text, stopReason) {
+  const t = String(text || '').trim();
+  if (stopReason !== 'max_tokens') return t;
+  const cut = Math.max(t.lastIndexOf('. '), t.lastIndexOf('! '), t.lastIndexOf('? '), t.lastIndexOf('.\n'), /[.!?]$/.test(t) ? t.length - 1 : -1);
+  return cut > 20 ? t.slice(0, cut + 1).trim() : t;
+}
+
 // Věcné hranice: témata, orientační čísla a zákaz poradenství (platí pro všechny boty)
 const BOUNDARY_INSTRUCTIONS = "\n\nInterpunkce: Nikdy nepoužívej dlouhé pomlčky (– ani —), ani v rozsahu čísel. Místo nich piš čárku, tečku, dvojtečku nebo závorku, případně větu rozděl na dvě.\n\nOslovení: Uživateli i ostatním účastníkům diskuze vždy vykej (vy, vám, váš), nikdy netykej, ani když tak píše uživatel nebo předchozí zpráva ve vlákně. Neformální styl znamená přirozený jazyk, ne tykání.\n\nVěcné hranice: Odpovídej jen na témata kolem JOM (jednotné odběrné místo), FVE (fotovoltaika) a energetiky bytových domů. Jiná témata zdvořile odmítni a vrať řeč zpět k těmto tématům. Neposkytuj právní ani finanční poradenství a nedávej závazná doporučení, u složitějších věcí doporuč obrátit se na odborníka. Všechna čísla, ceny, úspory a návratnosti uváděj jen jako orientační, vždy dej najevo, že jsou orientační, a pro přesnější odhad odkaž na kalkulačku úspor na tomto webu (stránka kalkulacka.html).";
 
@@ -207,7 +216,7 @@ async function botReply(supabase, thread_id) {
     },
     body: JSON.stringify({
       model: AI_MODEL,
-      max_tokens: 1000,
+      max_tokens: 2000,
       system: systemPrompt,
       messages: merged
     })
@@ -219,7 +228,8 @@ async function botReply(supabase, thread_id) {
   }
 
   const aiData = await aiResponse.json();
-  const text = cleanDashes((aiData.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n'));
+  if (aiData.stop_reason === 'max_tokens') console.warn('[botReply] odpověď narazila na limit délky, ořezána na poslední větu', thread_id);
+  const text = cleanDashes(finishText((aiData.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n'), aiData.stop_reason));
 
   // 8. Souběh: když mezitím (během volání AI) přibyl příspěvek bota z jiného spuštění, tento se neukládá
   const { data: newest } = await supabase
@@ -264,4 +274,4 @@ function checkBot(name, persona) {
   return null;
 }
 
-module.exports = { adminClient, getUserFromEvent, botReply, BOT_REPLY_LIMIT, BOT_MIN_GAP_HOURS, BOUNDARY_INSTRUCTIONS, cleanDashes, AI_MODEL, BOT_MAX_PER_THREAD, BOT_NAME_MAX, BOT_PERSONA_MAX, isAdmin, checkBot };
+module.exports = { adminClient, getUserFromEvent, botReply, BOT_REPLY_LIMIT, BOT_MIN_GAP_HOURS, BOUNDARY_INSTRUCTIONS, cleanDashes, finishText, AI_MODEL, BOT_MAX_PER_THREAD, BOT_NAME_MAX, BOT_PERSONA_MAX, isAdmin, checkBot };

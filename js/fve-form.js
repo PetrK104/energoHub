@@ -195,7 +195,7 @@
       var pdfData = { inputs: inputsOut, result: last ? last.result : null };
       var pdfContact = {
         name: field('jmeno'), email: field('email'), phone: field('telefon'),
-        street: field('ulice'), city: '', zip: '',
+        address: field('adresa'),
         note: field('poznamka')
       };
       ui.start();
@@ -203,9 +203,7 @@
         name: field('jmeno'),
         email: field('email'),
         phone: field('telefon'),
-        street: field('ulice'),
-        city: '',
-        zip: '',
+        address: field('adresa'),
         note: field('poznamka'),
         vstupy: inputsOut,
         vysledek: { schema: 3, vypocet: last ? last.result : null, zobrazeno: calcInputs.displayed },

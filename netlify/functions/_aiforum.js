@@ -127,7 +127,10 @@ async function callClaude({ system, user, maxTokens, model }) {
     });
     if (!res.ok) throw new Error('Claude API ' + res.status + ': ' + (await res.text()).slice(0, 300));
     const data = await res.json();
-    return (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
+    const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
+    // Useknutý text (limit délky) se nesmí zveřejnit: volající ho zahodí a zkusí znovu
+    if (data.stop_reason === 'max_tokens') { console.warn('[aiforum] odpověď narazila na limit délky (' + (maxTokens || 700) + ' tokenů)'); return { text, truncated: true }; }
+    return { text, truncated: false };
   } finally {
     clearTimeout(timer);
   }
@@ -250,9 +253,10 @@ async function generatePost({ persona, kind, thread, messages, knowledge, deadli
   for (let attempt = 1; attempt <= 2; attempt++) {
     if (attempt === 2 && deadline && Date.now() > deadline) break;
     const user = threadText + '\n\n' + taskText(kind, persona, thread, messages) + feedback;
-    const raw = await callClaude({ system, user, maxTokens: 600 });
-    const { text, gap } = splitGap(raw);
+    const res = await callClaude({ system, user, maxTokens: 1500 });
+    const { text, gap } = splitGap(res.text);
     const problems = validatePost(text, { knowledge, threadText, previous, max: kind === 'reakce' ? 1600 : 1400 });
+    if (res.truncated) problems.push('odpověď byla useknutá, napiš ji stručněji a dokonči všechny věty');
     last = { text, gap, problems, attempts: attempt };
     if (!problems.length) return { ...last, text };
     feedback = '\n\nPředchozí návrh nebyl zveřejněn: ' + problems.join('; ') + '. Napiš příspěvek znovu a těmto chybám se vyhni.';
@@ -301,8 +305,8 @@ async function generateSummary({ thread, messages, knowledge, deadline }) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     if (attempt === 2 && deadline && Date.now() > deadline) break;
     const user = threadText + '\n\nSestav shrnutí vlákna jako JSON bez dalšího textu: {"lead": "jedna věta s odpovědí na otázku (20 až 260 znaků)", "body": ["2 až 4 krátké body s tím, na čem záleží (15 až 260 znaků)"], "links": ["stránka.html"]}. V poli links uveď 0 až 2 stránky z tohoto seznamu, jen pokud tematicky sedí (jen název souboru): ' + links + '.' + feedback;
-    const raw = await callClaude({ system, user, maxTokens: 600, model: SUMMARY_MODEL });
-    const s = parseSummary(raw);
+    const res = await callClaude({ system, user, maxTokens: 1000, model: SUMMARY_MODEL });
+    const s = res.truncated ? null : parseSummary(res.text);
     const problems = s ? validateSummary(s, titles, threadText, '') : ['odpověď není JSON'];
     last = { summary: s, problems, attempts: attempt };
     if (!problems.length) return { ...last };

@@ -1,7 +1,7 @@
 /* Našeptávač adres (Mapy.cz přes /.netlify/functions/mapy-suggest). Jen pomáhá s vyplněním,
    pole zůstává obyčejné textové a hodnota se odesílá jako dosud. */
 (function () {
-  var IDS = ['fUlice', 'quizAddress'];
+  var IDS = ['fAdresa', 'quizAddress'];
   var URL = '/.netlify/functions/mapy-suggest?q=';
 
   function attach(input) {
