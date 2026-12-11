@@ -34,6 +34,31 @@ Sloupec **Nová hodnota** je prázdný, vyplňte ho tam, kde se má hodnota změ
 | 12 | Orientace: sever | totéž | 0,58 | ODHAD | | `ORIENT.S` |
 | 12a | Orientace: plochá střecha | totéž; průměr jižního uspořádání panelů (cca 0,91) a východo-západního (cca 0,83) | 0,87 | ODHAD (podle PVGIS, JRC, 4 města) | PVGIS 5.3, sklon 10°, ztráty 14 %; poměr k jihu 35° | `ORIENT.P` |
 
+### A1b. Varianty B a C kalkulačky FVE (hodnoty převzaté 12/2026)
+
+Společná spotřeba (`SPOLECNA_SPOTREBA_*`) a ocenění kWh (4,80 / výkup 0,80 Kč) zůstávají beze změny. Hodnoty níže platí jen pro varianty B (FVE + baterie pro společné prostory) a C (+ dobíjecí stanice).
+
+| # | Parametr | Hodnota | Stav | Klíč v kódu |
+|---|---|---|---|---|
+| B1 | Společná spotřeba | 300 – 350 kWh/byt/rok s výtahem (bez výtahu asi 150 – 200); používá se 300 | PŘEVZATO | `SPOLECNE_KWH_NA_BYT` |
+| B2 | Pokrytí společné spotřeby FVE + baterií | 0,70 (rozpětí 0,60 – 0,75); varianta A zůstává 0,50 (bez baterie) | PŘEVZATO | `SPOLECNE_PODIL_BATERIE`, `SPOLECNE_PODIL` |
+| B3 | Baterie, cena vč. měniče a montáže | 13 000 Kč/kWh bez DPH (12 000 – 15 000), DPH 12 % | PŘEVZATO | `BATERIE_KWH_CENA` |
+| B4 | Baterie, DoD / účinnost cyklu / životnost | 90 % / 87 % / 15 let (LFP) | PŘEVZATO | `BATERIE_DOD`, `BATERIE_UCINNOST`, `BATERIE_ZIVOTNOST` |
+| C1 | Wallbox 11 kW (MID + OCPP) + montáž | 45 000 Kč/ks bez DPH (35 000 – 55 000), DPH 12 %; příprava stání +20 000 se nepočítá | PŘEVZATO | `WALLBOX_CENA` |
+| C2 | Podíl bytů s EV | Volby „Pár bytů“ 3 %, „Asi 10 %“ 10 %, „Víc než 10 %“ 15 % (potvrzeno majitelem; dnes 1,5 %, novostavby za 5 let 10 – 15 %) | PŘEVZATO | `EV_PODIL_BYTU` |
+| C3 | Spotřeba 1 EV | 2 850 kWh/rok (15 000 km × 19 kWh/100 km), z toho 80 % doma | PŘEVZATO | `EV_KWH_ROK`, `EV_DOMA` |
+| C4 | Podíl nabíjení z FVE | 20 % (15 – 25 %) | PŘEVZATO | `EV_PODIL_FVE` |
+| C5 | Provoz wallboxu | 0,50 Kč/kWh bez DPH | PŘEVZATO | `EV_PROVOZ_KWH` |
+| C6 | Navýšení jističe | 800 Kč/A | PŘEVZATO | `JISTIC_KC_A` |
+| C7 | Proud na 1 stanici | 16 A (11 kW, bez řízení zátěže) | ODHAD | `WALLBOX_A` |
+| C7a | Stání a stanice | 1 stání = 1 stanice (zadaný počet stání = počet stanic) | PŘEVZATO | (pravidlo) |
+| C7b | Cena kWh pro uživatele nabíjení | 6,00 Kč/kWh vč. DPH = nákupní cena bez marže (rozúčtování bez licence ERÚ; v SVJ 5 – 6 Kč/kWh) | PŘEVZATO | `EV_CENA_KWH` |
+| S1 | Výkon FVE na 1 m² čisté plochy střechy | šikmá 0,16 kWp/m², plochá 0,10 kWp/m² (rozestupy řad), „Nevím“ jako šikmá; plocha bez komínů, vikýřů a oken; zadaná plocha nahrazuje odhad 1,5 kWp na byt | ODHAD (zdroj neověřen) | `STRECHA_KWP_M2_SIKMA`, `STRECHA_KWP_M2_PLOCHA` |
+| S2 | Rekonstrukce vnitřní sítě (JOM) | 35 000 Kč/patro bez DPH (+12 %) k investici do JOM; část 20 000 Kč/byt už pokrývá `jomInvestice` | PŘEVZATO | `SIT_PATRO_KC` |
+| C8 | Dotace NZÚ | 0 Kč přímá dotace, jen bezúročný úvěr | PŘEVZATO | (bez klíče) |
+
+Postup: baterie dodá kWh navíc = společná spotřeba × (0,70 − 0,50); kapacita = dodané kWh / 365 / DoD; investice = kapacita × 13 000 × 1,12; úspora = kWh × ocenění − kWh / 0,87 × výkup. Stanice: počet aut = byty × podíl, stanic = min(aut, zadaná stání), investice = stanice × (45 000 × 1,12 + 16 A × 800). Přínos nabíjení = kWh z FVE × (ocenění − výkup) − provoz; pokud nabíjení hradí dům, odečítá se i odběr ze sítě. Zadá-li uživatel elektřinu společných prostor v Kč/rok, převede se na kWh cenou ze sítě.
+
 ### A2. Jednotné odběrné místo (JOM)
 
 | # | Parametr | Co to je | Aktuální hodnota | Stav | Nová hodnota | Klíč v kódu |
@@ -84,21 +109,23 @@ Sloupec **Nová hodnota** je prázdný, vyplňte ho tam, kde se má hodnota změ
 
 ### A6. Regulované ceny elektřiny (platnost od 1. 1. 2026, sazba D02d, bez DPH)
 
-Zdroj: cenové výměry ERÚ č. 13/2025 a 14/2025, **převzato z ceníku dodavatele** (Yello Watt). Ovlivňují graf ročních nákladů v hlavní kalkulačce, výpočet úspory v dotazníku JOM (viz A8 a B9).
+Zdroj (od 7. 12. 2026): cenové výměry ERÚ **č. 11/2026** (ERV 13/2026, celostátní položky) a **č. 12/2026** (ERV 14/2026, distribuce NN), platné **od 1. 1. 2027**. Údaje dodal majitel webu z oficiálních dokumentů ERÚ. Dřívější ceny 2026 jsou v historii gitu. Ovlivňují graf ročních nákladů v hlavní kalkulačce a výpočet úspory v dotazníku JOM (viz A8).
 
-| # | Parametr | Co to je | Aktuální hodnota | Stav | Nová hodnota | Klíč v kódu |
+Platby za hlavní jistič jsou v pásmech (do 1×25 A, 3×16, 3×20, 3×25, 3×32, 3×40, 3×50, 3×63, 3×80, 3×100, 3×125, 3×160 A, nad 3×160 A za každý 1 A) pro sazby **D02d** (domácnosti a společné části domu) a **C02d** (JOM, který dodává elektřinu i do bytů; ERÚ ho nepovažuje za odběr kategorie D). Celá tabulka je v `js/kalk-ceny.js` (`distribuce.<distributor>.D02d|C02d.jistic`, `kc_na_a`).
+
+| # | Parametr | Co to je | Aktuální hodnota (ČEZ / EG.D / PRE, bez DPH) | Stav | Nová hodnota | Klíč v kódu |
 |---|---|---|---|---|---|---|
-| 41 | ČEZ, jistič 1×25 A | Měsíční plat za jistič | 102 Kč/měs. | PŘEVZATO | | `distribuce.cez.D02d.jistic` |
-| 42 | ČEZ, jistič 3×20 A | totéž | 205 Kč/měs. | PŘEVZATO | | totéž |
-| 43 | ČEZ, distribuce | Cena distribuce ve vysokém tarifu | 2 078,58 Kč/MWh | PŘEVZATO | | `distribuce.cez.D02d.vt` |
-| 44 | EG.D, jistič 1×25 A | Měsíční plat za jistič | 100 Kč/měs. | PŘEVZATO | | `distribuce.egd.D02d.jistic` |
-| 45 | EG.D, jistič 3×20 A | totéž | 200 Kč/měs. | PŘEVZATO | | totéž |
-| 46 | PRE, jistič 1×25 A | Měsíční plat za jistič | 87 Kč/měs. | PŘEVZATO | | `distribuce.pre.D02d.jistic` |
-| 47 | PRE, jistič 3×20 A | totéž | 173 Kč/měs. | PŘEVZATO | | totéž |
-| 48 | Provoz nesíťové infrastruktury | Měsíční platba za odběrné místo | 12,87 Kč/měs. | PŘEVZATO | | `provoz_nesitove_infrastruktury` |
-| 49 | POZE podle jističe | Platba za ampér a fázi (platí se nižší z #49 a #50). **Od 1. 1. 2026 nejspíš nulová** (viz D7) | 8,32 Kč/A/fáze/měs. | PŘEVZATO, ZASTARALÉ | | `poze_jistic` |
-| 50 | POZE podle spotřeby | Platba za spotřebu. **Od 1. 1. 2026 nulová** podle ERÚ (viz D7) | 495 Kč/MWh | PŘEVZATO, ZASTARALÉ | | `poze_spotreba` |
-| 51 | Systémové služby | Platba za spotřebu | 164,24 Kč/MWh | PŘEVZATO | | `systemove_sluzby` |
+| 41 | Jistič do 1×25 A, D02d | Měsíční plat za jistič | 107 / 104 / 88 Kč/měs. | OVĚŘENO (ERÚ 12/2026) | | `distribuce.*.D02d.jistic['1x25']` |
+| 42 | Jistič 3×20 A, D02d | totéž | 213 / 209 / 176 Kč/měs. | OVĚŘENO | | `…jistic['3x20']` |
+| 42a | Jistič 3×25 A, D02d | totéž | 266 / 261 / 221 Kč/měs. | OVĚŘENO | | `…jistic['3x25']` |
+| 42b | Jistič 3×32 A, D02d | totéž | 341 / 334 / 282 Kč/měs. | OVĚŘENO | | `…jistic['3x32']` |
+| 43 | Distribuce, vysoký tarif D02d | Cena za distribuované množství | 2 179,47 / 2 369,16 / 1 573,70 Kč/MWh | OVĚŘENO | | `distribuce.*.D02d.vt` |
+| 48 | Provoz nesíťové infrastruktury | Měsíční platba za odběrné místo | 14,88 Kč/měs. | OVĚŘENO (ERÚ 11/2026) | | `provoz_nesitove_infrastruktury` |
+| 49, 50 | POZE | Od 1. 1. 2026 hradí stát (změnový výměr č. 15/2025), pro rok 2027 také 0 (ERÚ 11/2026) | 0 Kč/A/fáze a 0 Kč/MWh | OVĚŘENO | | `poze_jistic`, `poze_spotreba` |
+| 51 | Systémové služby | Platba za spotřebu | 121,44 Kč/MWh | OVĚŘENO | | `systemove_sluzby` |
+| 51a | Hlavní jistič JOM, C02d | Pásma 3×63 A / 3×80 A / 3×100 A / 3×125 A / 3×160 A (ČEZ) | 914 / 1 189 / 1 546 / 2 064 / 2 965 Kč/měs. | OVĚŘENO | | `distribuce.*.C02d.jistic` |
+
+Sazba D25d (dvoutarifní) v kalkulačkách nikde nevstupuje do výpočtu, proto byla z ceníku odstraněna (ceny pro 2027 nemáme).
 
 ### A7. Pravidla modelu
 
@@ -110,7 +137,9 @@ Zdroj: cenové výměry ERÚ č. 13/2025 a 14/2025, **převzato z ceníku dodava
 | 55 | Rozpětí při neznámých údajích | Použije se při dvou a více neznámých vstupech | 25 % | PRAVIDLO | | `ROZPETI_NEVIM` |
 | 56 | Počet bytů | Povolený rozsah ve všech nástrojích (mini kalkulačka nejvýše 120) | 4 až 300 | PRAVIDLO | | `BYTY_MIN`, `BYTY_MAX` |
 
-### A8. Dotazník JOM (od 26. 11. 2026, sekce `#dotaznik`)
+### A8. Dotazník JOM (od 26. 11. 2026, sekce `#dotaznik`; vstupy a sazby C02d od 7. 12. 2026)
+
+Vstupy: počet bytů, distribuční území, elektroměr v bytech (jednofázový / třífázový), jistič před elektroměrem (1×16, 1×20, 1×25 A, resp. 3×20, 3×25, 3×32 A; u jednofázového do 1×25 A platí jedna cena), výjimky (skupiny bytů s jinou kombinací, max. 4) a průměrná spotřeba na byt (bez el. topení 2 až 2,5 MWh, s el. topením asi 6 MWh, nebo vlastní hodnota; orientační údaje majitele). Dnes se jističe bytů počítají v D02d, po JOM hlavní jistič v **C02d**. Spotřeba úsporu neovlivňuje (POZE je 0), slouží ke kontrole celkové spotřeby domu a předvolba „s el. topením“ zvolí větší hlavní jistič. FVE a stav smluv se už neptají.
 
 Ceny jističů a stálé platby jsou bez DPH, DPH přičítá výpočet ([52]). Řádky označené **NEOVĚŘENO** pocházejí z textů bez primárního zdroje.
 
@@ -118,15 +147,8 @@ Ceny jističů a stálé platby jsou bez DPH, DPH přičítá výpočet ([52]). 
 |---|---|---|---|---|---|---|
 | 57 | Stálá platba dodavateli | Měsíčně za odběrné místo (dnes platí každý byt i společný elektroměr, po JOM jedna), bez DPH | 120 Kč/měs. | ODHAD (majitel, 27. 11. 2026; nejlevnější tarify 100 Kč, běžně 120 až 145 Kč; Enerooo 115 Kč) | | `dodavatel_stala_platba` |
 | 58 | Rozúčtování podružných měřidel | Po JOM měsíčně, bez DPH: pevná část za dům + část za byt (u 12 bytů vychází 70 Kč na byt, u 36 bytů asi 53 Kč; Helioware asi 20 Kč, Enerooo 89 Kč včetně vlastní služby) | 300 Kč/dům + 45 Kč/byt | ODHAD (majitel, 27. 11. 2026) | | `rozuctovani_dum`, `rozuctovani_na_byt` |
-| 58a | Společné odběrné místo domu | Dnes platí každý dům jeden společný elektroměr, po zavedení JOM zaniká. Počítá se jen v „Dnes“: jistič 3×16 A (D02d zvoleného distributora: ČEZ 164, EG.D 160, PRE 139 Kč bez DPH, tabulka A6) + provoz nesíťové infrastruktury + stálá platba dodavateli [57]. Konzervativní minimum, větší domy s výtahem mívají 3×20 až 3×25 A | 3×16 A | ODHAD (majitel, 27. 11. 2026), ceny jističe z tabulky A6 | | `spolecne_om_jistic` |
-| 59 | ČEZ, jistič 3×40 A | Měsíční plat za jistič (D02d) | 409 Kč/měs. | PŘEVZATO, NEOVĚŘENO | | `distribuce.cez.D02d.jistic['3x40']` |
-| 60 | EG.D, jistič 3×40 A | totéž | 400 Kč/měs. | PŘEVZATO, NEOVĚŘENO | | totéž |
-| 61 | PRE, jistič 3×40 A | totéž | 347 Kč/měs. | PŘEVZATO, NEOVĚŘENO | | totéž |
-| 62 | ČEZ, hlavní jistič 3×63 A | Měsíční plat (D02d) | 644 Kč/měs. | PŘEVZATO (souhlasí s výstupy Enerooo 644 Kč a Helioware 780 Kč s DPH), NEOVĚŘENO | | `distribuce.cez.D02d.hlavni.a63` |
-| 63 | EG.D, hlavní jistič 3×63 A | totéž | 629 Kč/měs. | PŘEVZATO, NEOVĚŘENO | | totéž |
-| 64 | PRE, hlavní jistič 3×63 A | totéž | 551 Kč/měs. | PŘEVZATO, NEOVĚŘENO | | totéž |
-| 65 | Hlavní jistič nad 63 A | Platba za 1 A nad 63 A (ČEZ / EG.D / PRE); hodnoty nad 63 A jsou dopočítané (ampéry × sazba), ne z rozhodnutí ERÚ | 10,23 / 9,99 / 8,74 Kč/A/měs. | PŘEVZATO, NEOVĚŘENO | | `distribuce.*.D02d.hlavni.kc_na_a` |
-| 66 | Velikost hlavního jističe | Podle počtu bytů a způsobu vaření (byty 1×25 A na plyn / 3×20 A až 3×25 A elektřina): do 15 bytů 3×40 A / 63 A, 16 až 30 bytů 63 A / 100 A, 31 až 50 bytů 80 A / 125 A, nad 50 bytů 125 A / 160 A (z „100 až 125 A“ a „160 A a více“ vzat horní konec) | tabulka | ODHAD (majitel) | | `hlavniJisticB` v `js/kalk-engine.js` |
+| 58a | Společné odběrné místo domu | **Od 7. 12. 2026 se jistič zadává v dotazníku** (elektroměr jednofázový 1×16/20/25 A nebo třífázový 3×16 až 3×100 A podle nabídky kalkulačky Helioware, sazba D02d); bez zadání (hlavní kalkulačka) platí 3×16 A. Dnes platí každý dům jeden společný elektroměr, po zavedení JOM zaniká (předpoklad majitele, ne ověřeno). Počítá se jen v „Dnes“: jistič 3×16 A (D02d zvoleného distributora: ČEZ 164, EG.D 160, PRE 139 Kč bez DPH, tabulka A6) + provoz nesíťové infrastruktury + stálá platba dodavateli [57]. Konzervativní minimum, větší domy s výtahem mívají 3×20 až 3×25 A | 3×16 A | ODHAD (majitel, 27. 11. 2026), ceny jističe z tabulky A6 | | `spolecne_om_jistic` |
+| 66 | Velikost hlavního jističe | ODHAD podle počtu bytů: byty jednofázové (řádek „plyn“) do 15 bytů 3×40 A, 16 až 30 bytů 63 A, 31 až 50 bytů 80 A, nad 50 bytů 125 A; třífázové (řádek „elektřina“) 63 / 100 / 125 / 160 A. Při smíšených bytech se hodnota lineárně interpoluje podle podílu třífázových bytů a zaokrouhlí nahoru na pásmo; byty s elektrickým topením berou řádek „elektřina“. Skutečný jistič určí projektant (souběh se zatím nepočítá z příkonů) | tabulka | ODHAD (majitel) | | `hlavniJisticB`, `hlavniPodleSkupin` v `js/kalk-engine.js` |
 | 67 | Vlastní spotřeba bez JOM (dotazník) | Stejná hodnota jako řádek 4 | 25 % | ODHAD (majitel) | | `JOM_B.vlastni_bez_jom` = `FVE_VLASTNI_BEZ_JOM` |
 | 68 | Vlastní spotřeba s JOM (dotazník) | Stejná hodnota jako řádek 3 | 60 % | ODHAD (majitel) | | `JOM_B.vlastni_s_jom` = `FVE_VLASTNI_PODIL` |
 | 69 | Ocenění ušetřené kWh (dotazník) | Stejná hodnota jako řádek 1a | 4,80 Kč/kWh | ODHAD (majitel) | | `JOM_B.kc_kwh` = `FVE_OCENENI_KWH` |
@@ -267,6 +289,6 @@ Stejný dům s jističi 1×25 A (plyn): hlavní jistič 3×63 A, čistá úspora
    Rozdíl mezi 1fázovým a 3fázovým připojením je skutečný (zhruba dvojnásobný). Návrh na později: počítat úsporu JOM z pevných plateb podle distribučního území a připojení, až budou ověřené ceny jističů a stálý plat dodavatele.
 9. **Hlavní kalkulačka má v kroku JOM pole „Distribuční území“ a „Připojení bytů“** (Upřesnit výpočet). Zatím se jen ukládají k poptávce a do výpočtu nevstupují.
 
-10. **K ověření u dotazníku JOM (A8):** hlavní jistič 3×63 A a nad 63 A včetně toho, zda se v JOM platí v sazbě D02d (u C02d by byly platby vyšší; konstanta `hlavni_jistic_sazba_c02d` 1 800 až 2 400 Kč zůstává v kódu nepoužitá), cena 3×40 A, velikost hlavního jističe podle počtu bytů a vaření [66], stálá platba dodavateli [57], rozúčtování [58] a model FVE [67 až 70].
+10. **K ověření u dotazníku JOM (A8):** velikost hlavního jističe podle počtu bytů a vaření [66], stálá platba dodavateli [57], rozúčtování [58] a model FVE [67 až 70].
 11. **Rozpětí v dotazníku JOM** je vždy ±15 %, protože jediný možný neznámý vstup je výkon FVE u odpovědi „již máme“. Hodnota 25 % z tabulky v databázi je povolená, ale v dotazníku nenastane.
 12. **Model FVE je od 27. 11. 2026 v hlavní kalkulačce, kalkulačce FVE i dotazníku JOM stejný** (vlastní spotřeba 60 % s JOM a 25 % bez JOM, ocenění kWh 4,80 Kč). Výkon FVE se liší záměrně: hlavní kalkulačka ho dopočítává, dotazník u existující FVE odhaduje 1 kWp na byt.

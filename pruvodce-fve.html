@@ -12,13 +12,13 @@
 <link rel="apple-touch-icon" href="assets/images/fav_icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&icon_names=account_circle,add,arrow_forward,battery_charging_20,battery_charging_full,call,chat_bubble,check,check_circle,checklist,chevron_left,chevron_right,close,compare_arrows,description,eco,engineering,expand_content,expand_less,expand_more,fact_check,fire_extinguisher,gavel,gpp_bad,handshake,hub,info,local_fire_department,location_on,mail,menu_book,north_east,open_in_new,receipt_long,remove,roofing,schedule,search,security,solar_power,south_east,swap_horiz,table_chart,trending_up,visibility,visibility_off,work&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&icon_names=account_circle,add,apartment,arrow_forward,battery_charging_20,battery_charging_full,call,chat_bubble,check,check_circle,checklist,chevron_left,chevron_right,close,compare_arrows,description,eco,elevator,engineering,expand_content,expand_less,expand_more,fact_check,fire_extinguisher,gavel,gpp_bad,handshake,hub,info,local_fire_department,location_on,mail,menu_book,north_east,open_in_new,receipt_long,remove,roofing,schedule,search,security,solar_power,south_east,swap_horiz,table_chart,trending_up,visibility,visibility_off,work&display=swap" rel="stylesheet">
 <link rel="preload" href="embed_2/assets/index-q1j9l2i6.js" as="script" crossorigin fetchpriority="high">
 <link rel="preload" href="embed_2/assets/index-n_mh-w3Q.css" as="style">
 <link rel="preload" href="/hdri/dikhololo_night_512.hdr" as="fetch" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=29">
+<link rel="stylesheet" href="css/style.css?v=33">
 <link rel="stylesheet" href="css/guide-shared.css?v=26">
-<link rel="stylesheet" href="css/fve.css?v=71">
+<link rel="stylesheet" href="css/fve.css?v=113">
 <link rel="stylesheet" href="css/search.css?v=5">
 <link rel="stylesheet" href="css/navbar-mobile-v2.css">
 </head>
@@ -139,9 +139,11 @@
       <span class="guide-steps__sep" aria-hidden="true">›</span>
       <span class="guide-steps__item guide-steps__item--active" aria-current="page"><span class="guide-steps__num">02</span><span class="guide-steps__label">FVE</span></span>
       <span class="guide-steps__sep" aria-hidden="true">›</span>
-      <span class="guide-steps__item"><span class="guide-steps__num">03</span><span class="guide-steps__label">TČ</span></span>
+      <span class="guide-steps__item"><span class="guide-steps__num">03</span><span class="guide-steps__label">Teplo a TUV</span></span>
       <span class="guide-steps__sep" aria-hidden="true">›</span>
-      <span class="guide-steps__item"><span class="guide-steps__num">04</span><span class="guide-steps__label">ZAT</span></span>
+      <span class="guide-steps__item"><span class="guide-steps__num">04</span><span class="guide-steps__label">Okna a dveře</span></span>
+      <span class="guide-steps__sep" aria-hidden="true">›</span>
+      <span class="guide-steps__item"><span class="guide-steps__num">05</span><span class="guide-steps__label">Zateplení</span></span>
     </nav>
   </div>
 
@@ -507,7 +509,7 @@
     <!-- Hlavička -->
     <div class="fve-calc__header">
       <p class="fve-eyebrow">Kalkulačka</p>
-      <h2 data-search-keys="kalkulačka FVE, úspory FVE, kolik ušetří FVE, výpočet roční úspory, výnos FVE" class="fve-calc__title" id="kolik-fve-usetri-rocne">Kolik FVE ušetří ročně?</h2>
+      <h2 data-search-keys="kalkulačka FVE, úspory FVE, kolik ušetří FVE, výpočet roční úspory, výnos FVE" class="fve-calc__title" id="kolik-fve-usetri-rocne">Spočítejte si FVE pro váš dům</h2>
     </div>
 
     <div class="fve-calc__stepper" id="fveStepper">
@@ -525,63 +527,168 @@
     <!-- KROK 1: Kalkulačka -->
     <div class="fve-calc__step fve-calc__step--calc is-empty" id="stepCalc">
 
-      <div class="fve-calc__layout">
-      <!-- Vstupy: dům (počet bytů, spotřeba), střecha, varianta (baterie, JOM) -->
-      <div class="fve-calc__inputs">
+      <div class="fve-calc__layout fvc">
 
-        <div class="fve-calc__field fve-calc__field--full fve-calc__field--first">
-          <label class="fve-calc__label" for="calcApts">Počet bytových jednotek</label>
-          <div class="fve-calc__slider-row">
-            <input type="range" class="fve-calc__slider" id="calcApts" min="4" max="300" value="12" step="1">
-            <input type="number" class="fve-calc__number" id="calcAptsNum" aria-label="Počet bytových jednotek (číslo)" min="4" max="300" placeholder="12" data-input="int" inputmode="numeric">
-          </div>
+      <!-- 1 Varianta -->
+      <section class="fvc-group fvc-group--vars" aria-labelledby="fveVarLab">
+        <span class="fvc-label fvc-group__label" id="fveVarLab">Varianta řešení</span>
+        <div class="fve-vars__grid" role="radiogroup" aria-labelledby="fveVarLab">
+          <label class="fve-var">
+            <input type="radio" name="calcVariant" value="A" checked>
+            <span class="fve-var__img"><img src="assets/images/v_A.webp?v=2" width="1293" height="1216" alt="" loading="lazy"></span>
+            <span class="fve-var__name">Fotovoltaika</span>
+          </label>
+          <label class="fve-var">
+            <input type="radio" name="calcVariant" value="B">
+            <span class="fve-var__img"><img src="assets/images/v_B.webp?v=2" width="1293" height="1216" alt="" loading="lazy"></span>
+            <span class="fve-var__name">FVE + baterie pro společné prostory</span>
+          </label>
+          <label class="fve-var">
+            <input type="radio" name="calcVariant" value="C">
+            <span class="fve-var__img"><img src="assets/images/v_C.webp?v=2" width="1293" height="1216" alt="" loading="lazy"></span>
+            <span class="fve-var__name">FVE + baterie + dobíjecí stanice</span>
+          </label>
         </div>
+      </section>
 
-        <div class="fve-calc__field fve-calc__field--full">
-          <label class="fve-calc__label" for="calcAdvance">Měsíční záloha na elektřinu v typickém bytě</label>
-          <div class="fve-calc__consumption-row">
-            <div class="fve-calc__input-unit">
-              <input type="number" class="fve-calc__number fve-calc__number--wide" id="calcAdvance" min="300" max="10000" placeholder="např. 1 400" data-input="int" data-min="300" data-max="10000" data-limit-msg="Zadejte měsíční zálohu od 300 do 10 000 Kč." inputmode="numeric">
-              <span class="fve-calc__unit">Kč / měsíc</span>
+      <!-- 2 Dům -->
+      <section class="fvc-group" aria-label="Váš dům">
+        <div class="fvc-house">
+
+          <div class="fvc-f">
+            <label class="fvc-label" for="calcApts">Počet bytových jednotek</label>
+            <div class="fve-calc__slider-row">
+              <input type="range" class="fve-calc__slider" id="calcApts" min="4" max="300" value="12" step="1">
+              <input type="number" class="fve-calc__number" id="calcAptsNum" aria-label="Počet bytových jednotek (číslo)" min="4" max="300" value="12" placeholder="12" data-input="int" inputmode="numeric">
             </div>
-            <label class="fve-calc__chip"><input type="checkbox" id="calcConsumptionUnknown"> Neznám, odhadnout</label>
-            <p class="fve-calc__battery-note">Najdete ji ve vyúčtování nebo v zálohách. Stačí běžný byt, bez společných prostor. Když ji neznáte, odhadneme spotřebu z&nbsp;počtu bytů.</p>
+          </div>
+
+          <div class="fvc-f">
+            <div class="fvc-f__head">
+              <label class="fvc-label" for="calcAdvance">Záloha na elektřinu</label>
+              <label class="fvc-switch"><input type="checkbox" id="calcConsumptionUnknown"><span class="fvc-switch__track" aria-hidden="true"></span><span class="fvc-switch__text">Neznám</span></label>
+            </div>
+            <div class="fvc-num">
+              <input type="number" class="fvc-num__input" id="calcAdvance" min="300" max="10000" placeholder="1 400" data-input="int" data-min="300" data-max="10000" data-limit-msg="Zadejte měsíční zálohu od 300 do 10 000 Kč." inputmode="numeric">
+              <span class="fvc-num__unit">Kč / měsíc na byt</span>
+            </div>
+          </div>
+
+        <div class="fvc-extra" data-variants="B C" hidden>
+          <div class="fvc-f">
+            <div class="fvc-f__head"><label class="fvc-label" for="calcCommon">Společné prostory</label><label class="fvc-switch"><input type="checkbox" id="calcCommonUnknown"><span class="fvc-switch__track" aria-hidden="true"></span><span class="fvc-switch__text">Neznám</span></label></div>
+            <div class="fvc-num">
+              <input type="number" class="fvc-num__input" id="calcCommon" title="Roční náklad na elektřinu společných prostor (výtah, osvětlení, čerpadla), najdete ve vyúčtování domu" min="1000" max="5000000" placeholder="60 000" data-input="int" data-min="1000" data-max="5000000" data-limit-msg="Zadejte roční náklad od 1 000 do 5 000 000 Kč." inputmode="numeric">
+              <span class="fvc-num__unit">Kč / rok</span>
+            </div>
+          </div>
+          <div class="fvc-f" data-variants="C" hidden>
+            <div class="fvc-f__head"><label class="fvc-label" for="calcSpots">Stání k nabíjení</label><label class="fvc-switch"><input type="checkbox" id="calcSpotsUnknown"><span class="fvc-switch__track" aria-hidden="true"></span><span class="fvc-switch__text">Neznám</span></label></div>
+            <div class="fvc-num">
+              <input type="number" class="fvc-num__input" id="calcSpots" title="Kolik parkovacích míst u domu lze vybavit nabíjením" min="1" max="500" placeholder="20" data-input="int" data-min="1" data-max="500" data-limit-msg="Zadejte počet stání od 1 do 500." inputmode="numeric">
+              <span class="fvc-num__unit">stání</span>
+            </div>
+          </div>
+          <div class="fvc-f" data-variants="C" hidden>
+            <span class="fvc-label" id="fveEvLab">Zájem o nabíjení</span>
+            <div class="fvc-seg fvc-seg--desk" role="radiogroup" aria-labelledby="fveEvLab">
+                <label class="fvc-seg__opt"><input type="radio" name="calcEv" value="few"><span>Pár bytů</span></label>
+                <label class="fvc-seg__opt"><input type="radio" name="calcEv" value="tenth"><span>Asi 10 %</span></label>
+                <label class="fvc-seg__opt"><input type="radio" name="calcEv" value="more"><span>Víc než 10 %</span></label>
+                <label class="fvc-seg__opt"><input type="radio" name="calcEv" value="unknown"><span>Neznám</span></label>
+              </div>
+            <select class="fvc-select fvc-select--m" id="calcEvM" aria-labelledby="fveEvLab">
+              <option value="" selected disabled>Vyberte</option>
+              <option value="few">Pár bytů</option>
+              <option value="tenth">Asi 10 % bytů</option>
+              <option value="more">Víc než 10 % bytů</option>
+              <option value="unknown">Neznám</option>
+            </select>
+          </div>
+          <div class="fvc-f" data-variants="C" hidden>
+            <span class="fvc-label" id="fveEvPayLab">Platba za nabíjení</span>
+            <div class="fvc-seg" role="radiogroup" aria-labelledby="fveEvPayLab">
+                <label class="fvc-seg__opt"><input type="radio" name="calcEvPay" value="user" checked><span>Uživatel</span></label>
+                <label class="fvc-seg__opt"><input type="radio" name="calcEvPay" value="house"><span>Dům</span></label>
+            </div>
           </div>
         </div>
 
-        <div class="fve-calc__field">
-          <span class="fve-calc__label" id="fveGrp1">Orientace střechy</span>
-          <div class="fve-calc__chips" role="group" aria-labelledby="fveGrp1">
-            <label class="fve-calc__chip"><input type="radio" name="calcOrient" value="J"> J</label>
-            <label class="fve-calc__chip"><input type="radio" name="calcOrient" value="JV"> JV / JZ</label>
-            <label class="fve-calc__chip"><input type="radio" name="calcOrient" value="V"> V / Z</label>
-            <label class="fve-calc__chip"><input type="radio" name="calcOrient" value="S"> S</label>
-            <label class="fve-calc__chip"><input type="radio" name="calcOrient" value="P"> Plochá střecha</label>
-            <label class="fve-calc__chip"><input type="radio" name="calcOrient" value="N"> Nevím</label>
-          </div>
         </div>
 
-        <div class="fve-calc__field">
-          <span class="fve-calc__label" id="fveGrp2">Bateriové úložiště</span>
-          <div class="fve-calc__chips" role="group" aria-labelledby="fveGrp2">
-            <label class="fve-calc__chip"><input type="radio" name="calcBattery" value="no" checked> Bez baterie</label>
-            <label class="fve-calc__chip"><input type="radio" name="calcBattery" value="yes"> S&nbsp;baterií</label>
+        <div class="fve-calc__detail fvc-more">
+          <button type="button" class="fve-calc__detail-toggle" id="calcDetailToggle" aria-expanded="false" aria-controls="calcDetail">
+            <span class="fve-calc__detail-text">Podrobnější výpočet</span>
+            <span class="ms-icon fve-calc__detail-chev" aria-hidden="true">expand_more</span>
+          </button>
+          <div class="fvc-more__body" id="calcDetail" hidden>
+            <div class="fvc-f">
+              <span class="fvc-label" id="fveGrp1">Orientace střechy</span>
+              <div class="fvc-seg fvc-seg--desk" role="radiogroup" aria-labelledby="fveGrp1">
+                <label class="fvc-seg__opt"><input type="radio" name="calcOrient" value="N" checked><span>Nevím</span></label>
+                <label class="fvc-seg__opt"><input type="radio" name="calcOrient" value="J"><span>J</span></label>
+                <label class="fvc-seg__opt"><input type="radio" name="calcOrient" value="JV"><span>JV / JZ</span></label>
+                <label class="fvc-seg__opt"><input type="radio" name="calcOrient" value="V"><span>V / Z</span></label>
+                <label class="fvc-seg__opt"><input type="radio" name="calcOrient" value="S"><span>S</span></label>
+                <label class="fvc-seg__opt"><input type="radio" name="calcOrient" value="P"><span>Plochá</span></label>
+              </div>
+              <select class="fvc-select fvc-select--m" id="calcOrientM" aria-labelledby="fveGrp1">
+                <option value="N">Nevím</option>
+                <option value="J">J – jih</option>
+                <option value="JV">JV / JZ – jihovýchod / jihozápad</option>
+                <option value="V">V / Z – východ / západ</option>
+                <option value="S">S – sever</option>
+                <option value="P">Plochá střecha</option>
+              </select>
+            </div>
+            <div class="fvc-f">
+              <label class="fvc-label" for="calcFloors">Počet pater</label>
+              <div class="fvc-num">
+                <input type="number" class="fvc-num__input" id="calcFloors" title="Počet nadzemních podlaží včetně přízemí" min="1" max="30" placeholder="8" data-input="int" data-min="1" data-max="30" data-limit-msg="Zadejte počet pater od 1 do 30." inputmode="numeric">
+                <span class="fvc-num__unit">pater</span>
+              </div>
+            </div>
+            <div class="fvc-f">
+              <label class="fvc-label" for="calcRoof">Plocha střechy</label>
+              <div class="fvc-num">
+                <input type="number" class="fvc-num__input" id="calcRoof" title="Čistá plocha střechy pro panely, bez komínů, vikýřů a střešních oken" min="20" max="20000" placeholder="600" data-input="int" data-min="20" data-max="20000" data-limit-msg="Zadejte plochu střechy od 20 do 20 000 m²." inputmode="numeric">
+                <span class="fvc-num__unit">m²</span>
+              </div>
+            </div>
+            <div class="fvc-f">
+              <span class="fvc-label" id="fveGrp3">Sdílení (JOM)</span>
+              <div class="fvc-seg" role="radiogroup" aria-labelledby="fveGrp3">
+                <label class="fvc-seg__opt"><input type="radio" name="calcJom" value="yes" checked><span>S JOM</span></label>
+                <label class="fvc-seg__opt"><input type="radio" name="calcJom" value="no"><span>Bez JOM</span></label>
+              </div>
+            </div>
           </div>
-          <p class="fve-calc__battery-note" id="calcBatteryNote"></p>
         </div>
+      </section>
 
-        <div class="fve-calc__field">
-          <span class="fve-calc__label" id="fveGrp3">Sdílení elektřiny (JOM)</span>
-          <div class="fve-calc__chips" role="group" aria-labelledby="fveGrp3">
-            <label class="fve-calc__chip"><input type="radio" name="calcJom" value="yes" checked> S&nbsp;JOM</label>
-            <label class="fve-calc__chip"><input type="radio" name="calcJom" value="no"> Bez JOM</label>
-          </div>
-          <p class="fve-calc__battery-note" id="calcJomNote"></p>
-        </div>
+      </div><!-- /layout -->
 
+      <!-- Tlačítko k výsledkům -->
+      <div class="fve-calc__cta fve-calc__cta--calc">
+        <button class="btn btn-primary fve-calc__cta-btn" id="btnToForm" type="button">Zobrazit výsledky</button>
+        <p class="fve-calc__disclaimer">Výstup kalkulačky je vždy pouze odhad – finální cena vyžaduje projektovou dokumentaci, revizi a&nbsp;fyzickou kontrolu na místě.</p>
       </div>
 
+    </div><!-- /stepCalc -->
+
+    <!-- KROK 2: Formulář -->
+    <div class="fve-calc__step fve-calc__step--form" id="stepForm" hidden>
+
+      <details class="fve-form__inputs-sum" id="formInputsSum">
+        <summary class="fve-form__inputs-toggle">
+          <span>Vaše zadání</span>
+          <span class="ms-icon fve-form__inputs-chev" aria-hidden="true">expand_more</span>
+        </summary>
+        <dl class="fve-form__inputs-list" id="formSummaryList"></dl>
+      </details>
+
       <!-- Výsledky + sloupcový graf -->
+      <div class="fve-calc__layout fve-calc__layout--results">
       <div class="fve-calc__output">
 
 
@@ -633,7 +740,7 @@
         </div>
 
       </div>
-      </div><!-- /layout -->
+      
 
       <!-- Rozpis úspory -->
       <div class="fve-calc__breakdown">
@@ -649,76 +756,31 @@
           <li>Vydělte celkovou cenu nabídky počtem kWp&nbsp;– výsledek by měl vyjít v tomto rozmezí</li>
         </ul>
       </div>
-
-      <!-- CTA -->
-      <div class="fve-calc__cta">
-        <button class="btn btn-primary fve-calc__cta-btn" id="btnToForm" type="button">Získat přesnou nabídku</button>
-        <p class="fve-calc__cta-note">Detailní formulář připraví podklady pro konkrétní nabídky od dodavatelů.</p>
-        <p class="fve-calc__cta-note fve-calc__cta-note--link"><a href="kalkulacka.html" id="calcToMain">Spočítat podrobně financování, teplo a&nbsp;okna v&nbsp;kalkulačce</a></p>
       </div>
-
-    </div><!-- /stepCalc -->
-
-    <!-- KROK 2: Formulář -->
-    <div class="fve-calc__step fve-calc__step--form" id="stepForm" hidden>
-
-      <details class="fve-form__summary fve-form__summary--collapsible">
-        <summary class="fve-form__summary-toggle">
-          <span class="fve-form__summary-label">Výsledky z&nbsp;kalkulačky</span>
-          <span class="ms-icon fve-form__summary-chevron" aria-hidden="true">expand_more</span>
-        </summary>
-        <div class="fve-form__results-row" id="formResultsRow"></div>
-        <div class="fve-form__params">
-          <p class="fve-form__summary-label">Parametry z&nbsp;kalkulačky</p>
-          <ul class="fve-form__summary-list" id="formSummaryList"></ul>
-        </div>
-      </details>
 
       <form class="fve-form__form" id="fveForm" novalidate>
 
-        <div class="fve-form__cols">
-
-          <div class="fve-form__col">
-            <p class="fve-form__section-title">Kontaktní údaje</p>
-            <div class="fve-form__stack">
-              <div class="fve-form__field">
-                <label class="fve-form__label" for="fJmeno">Jméno a&nbsp;příjmení</label>
-                <input class="fve-form__input" id="fJmeno" name="jmeno" type="text" placeholder="Jan Novák" maxlength="100" required>
-              </div>
-              <div class="fve-form__field">
-                <label class="fve-form__label" for="fEmail">E-mail</label>
-                <input class="fve-form__input" id="fEmail" name="email" type="email" placeholder="jan@svj-example.cz" maxlength="254" required>
-              </div>
-              <div class="fve-form__field">
-                <label class="fve-form__label" for="fTel">Telefon</label>
-                <input class="fve-form__input" id="fTel" name="telefon" type="tel" placeholder="+420 777 000 000" data-input="tel">
-              </div>
-            </div>
+        <div class="fve-form__grid">
+          <div class="fve-form__field">
+            <label class="fve-form__label" for="fJmeno">Jméno a&nbsp;příjmení</label>
+            <input class="fve-form__input" id="fJmeno" name="jmeno" type="text" placeholder="Jan Novák" maxlength="100" required>
           </div>
-
-          <div class="fve-form__col">
-            <p class="fve-form__section-title">Adresa budovy</p>
-            <div class="fve-form__stack">
-              <div class="fve-form__field">
-                <label class="fve-form__label" for="fUlice">Ulice a&nbsp;č. p.</label>
-                <input class="fve-form__input" id="fUlice" name="ulice" type="text" placeholder="Příkladná 123" maxlength="100" required>
-              </div>
-              <div class="fve-form__field">
-                <label class="fve-form__label" for="fMesto">Město</label>
-                <input class="fve-form__input" id="fMesto" name="mesto" type="text" placeholder="Praha" maxlength="60" required>
-              </div>
-              <div class="fve-form__field">
-                <label class="fve-form__label" for="fPsc">PSČ</label>
-                <input class="fve-form__input" id="fPsc" name="psc" type="text" placeholder="110 00" pattern="[0-9]{3} ?[0-9]{2}" title="Pětimístné PSČ, např. 110 00" required data-input="int" inputmode="numeric" maxlength="6">
-              </div>
-            </div>
+          <div class="fve-form__field">
+            <label class="fve-form__label" for="fUlice">Adresa budovy</label>
+            <input class="fve-form__input" id="fUlice" name="ulice" type="text" placeholder="Příkladná 123, Praha" autocomplete="street-address" maxlength="200" required>
           </div>
-
-        </div>
-
-        <p class="fve-form__section-title">Poznámka <span class="fve-form__optional">(nepovinné)</span></p>
-        <div class="fve-form__field">
-          <textarea class="fve-form__input fve-form__textarea" name="poznamka" aria-label="Poznámka" rows="4" maxlength="1000" data-counter placeholder="Specifické požadavky nebo otázky"></textarea>
+          <div class="fve-form__field">
+            <label class="fve-form__label" for="fEmail">E-mail</label>
+            <input class="fve-form__input" id="fEmail" name="email" type="email" placeholder="jan@svj-example.cz" maxlength="254" required>
+          </div>
+          <div class="fve-form__field">
+            <label class="fve-form__label" for="fTel">Telefon</label>
+            <input class="fve-form__input" id="fTel" name="telefon" type="tel" placeholder="+420 777 000 000" data-input="tel">
+          </div>
+          <div class="fve-form__field fve-form__field--full">
+            <label class="fve-form__label" for="fPoznamka">Poznámka <span class="fve-form__optional">(nepovinné)</span></label>
+            <textarea class="fve-form__input fve-form__textarea" id="fPoznamka" name="poznamka" rows="4" maxlength="1000" data-counter placeholder="Specifické požadavky nebo otázky"></textarea>
+          </div>
         </div>
 
         <label class="form-consent">
@@ -728,7 +790,8 @@
 
         <div class="form-hp" aria-hidden="true"><label>Web <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <button type="submit" class="btn btn-primary fve-form__submit">Odeslat poptávku</button>
-        <button type="button" class="fve-form__back" id="btnBack">Zpět</button>
+        <p class="fve-calc__disclaimer">Poptávka je nezávazná. Osobní údaje jsou zpracovávány pouze pro účely odpovědi na poptávku.</p>
+        <p class="fve-calc__cta-note fve-calc__cta-note--link"><a href="kalkulacka.html" id="calcToMain">Spočítat podrobně financování, teplo a&nbsp;okna v&nbsp;kalkulačce</a></p>
         <p class="form-error" role="alert" hidden></p>
 
         <p class="fve-form__process-note">Po odeslání obdrží SVJ 2–4 nabídky do 5 pracovních dnů. Dodavatelé vidí zadané parametry a kontakt; výběr a závazek zůstávají na SVJ. Platformu hradí dodavatelé.</p>
@@ -976,13 +1039,13 @@
 <script src="js/fve-phases.js" defer></script>
 <script src="js/fve-demand.js" defer></script>
 <script src="js/fve-costs.js?v=2" defer></script>
-<script src="js/input-filter.js?v=5" defer></script>
-<script src="js/kalk-constants.js?v=27"></script>
-<script src="js/kalk-ceny.js?v=4"></script>
-<script src="js/kalk-engine.js?v=25"></script>
-<script src="js/fve-calc.js?v=27" defer></script>
-<script src="js/kalk-pdf.js?v=23" defer></script>
-<script src="js/fve-form.js?v=24" defer></script><script>(function(){var menu=document.getElementById('navMobile');var navbar=document.querySelector('.navbar');if(!menu||!navbar)return;new MutationObserver(function(){navbar.classList.toggle('navbar--menu-open',menu.classList.contains('is-open'));}).observe(menu,{attributes:true,attributeFilter:['class']});})();</script>
+<script src="js/input-filter.js?v=6" defer></script>
+<script src="js/kalk-constants.js?v=34"></script>
+<script src="js/kalk-ceny.js?v=5"></script>
+<script src="js/kalk-engine.js?v=29"></script>
+<script src="js/fve-calc.js?v=41" defer></script>
+<script src="js/kalk-pdf.js?v=28" defer></script>
+<script src="js/fve-form.js?v=99" defer></script><script src="js/adresa-suggest.js?v=1" defer></script><script>(function(){var menu=document.getElementById('navMobile');var navbar=document.querySelector('.navbar');if(!menu||!navbar)return;new MutationObserver(function(){navbar.classList.toggle('navbar--menu-open',menu.classList.contains('is-open'));}).observe(menu,{attributes:true,attributeFilter:['class']});})();</script>
 <script src="js/submit-form.js?v=2" defer></script>
 <script src="js/navbar.js" defer></script>
 <script src="js/autofill.js" defer></script>
@@ -1081,7 +1144,7 @@
 <script>(function(){var btns=document.querySelectorAll('.jom-stoggle__btn');btns.forEach(function(btn){btn.addEventListener('click',function(){var panel=this.dataset.panel;btns.forEach(function(b){b.classList.remove('is-active');});document.querySelectorAll('.jom-stoggle__panel').forEach(function(p){p.classList.remove('is-active');});this.classList.add('is-active');var el=document.getElementById('jstPanel-'+panel);if(el)el.classList.add('is-active');});});})();</script>
 <script type="module" src="assets/js/search-overlay.js?v=2"></script>
 <script type="module" src="assets/js/search-inline.js"></script>
-<script src="js/input-clear.js?v=3" defer></script>
+<script src="js/input-clear.js?v=99" defer></script>
 <script src="js/lightbox.js?v=7" defer></script>
 </body>
 </html>

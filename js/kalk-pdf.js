@@ -310,8 +310,23 @@ var KALK_PDF = (function () {
         : inp.consumption_estimated
           ? 'odhad z počtu bytů (' + cz(Math.round(inp.apartments * (A.spotreba_na_byt || 2200) / 1000)) + '\u00a0MWh)'
           : cz(Math.round((inp.annual_consumption_kwh || 0) / 1000)) + '\u00a0MWh (zadáno)']);
+      var VARIANT = { A: 'Fotovoltaika', B: 'FVE + baterie pro společné prostory', C: 'FVE + baterie + dobíjecí stanice' };
+      rows.push(['Varianta řešení', VARIANT[inp.variant] || VARIANT.A]);
+      if (inp.variant === 'B' || inp.variant === 'C') {
+        rows.push(['Elektřina společných prostor', inp.common_unknown || !inp.common_electricity_czk_year
+          ? 'neznámá (odhad ' + cz(Math.round(inp.apartments * (A.spolecne_kwh_na_byt || 300))) + '\u00a0kWh ročně)'
+          : cz(inp.common_electricity_czk_year) + '\u00a0Kč ročně']);
+      }
+      if (inp.variant === 'C') {
+        var EVT = { few: 'pár bytů', tenth: 'asi 10 % bytů', more: 'víc než 10 % bytů', unknown: 'neznámý (počítáno nejnižší podíl)' };
+        rows.push(['Zájem o nabíjení', EVT[inp.ev_interest] || '—']);
+        rows.push(['Stání k nabíjení', inp.ev_spots_unknown || !inp.ev_parking_spots ? 'neznámý počet' : String(inp.ev_parking_spots)]);
+        rows.push(['Nabíjení platí', inp.ev_payer === 'house' ? 'dům' : 'uživatel']);
+      }
+      if (inp.roof_area_m2) rows.push(['Plocha střechy', cz(inp.roof_area_m2) + '\u00a0m²']);
+      if (inp.floors) rows.push(['Počet pater', String(inp.floors)]);
       rows.push(['Orientace střechy', (ORIENT[inp.orientation] || 'jih') + (inp.orientation_touched ? '' : ' (nebylo upřesněno)')]);
-      rows.push(['Bateriové úložiště', inp.battery ? 's baterií' : 'bez baterie']);
+      rows.push(['Bateriové úložiště', inp.battery ? 's baterií' + (inp.battery_kwh ? ' (asi ' + cz(inp.battery_kwh, 1) + '\u00a0kWh)' : '') : 'bez baterie']);
       rows.push(['Sdílení elektřiny (JOM)', inp.jom ? 's JOM' : 'bez JOM']);
     }
     if (contact.note) rows.push(['Poznámka', contact.note]);
@@ -332,9 +347,17 @@ var KALK_PDF = (function () {
           { label: 'Bez jednotného odběrného místa', value: cmp.saving_without_jom_czk, color: '#9a9ca6' }
         ]));
       }
+      var bd = f.saving_breakdown_czk;
+      if (bd) {
+        var bdItems = [['common', 'Společné prostory', '#9a9ca6'], ['flats', 'Byty (FVE + JOM)', C.lime], ['battery', 'Baterie', '#7aa02a'], ['ev', 'Nabíjení aut', '#d4f78a']]
+          .filter(function (x) { return bd[x[0]]; })
+          .map(function (x) { return { label: x[1], value: Math.round((bd[x[0]].lo + bd[x[0]].hi) / 2), color: x[2] }; });
+        if (bdItems.length > 1) blk = blk.concat(barChart('Z čeho úspora vzniká (přibližně, střed rozpětí)', bdItems));
+      }
       blk.push({ text: 'Navržená FVE má výkon ' + cz(f.fve_kwp, 1) + '\u00a0kWp' +
         (f.limited_by === 'max' ? ' (horní mez výkonu)' : f.limited_by === 'min' ? ' (spodní mez výkonu)' : '') +
-        (f.includes_jom ? ' a investice zahrnuje úpravy pro jednotné odběrné místo (JOM).' : ' a investice zahrnuje jen fotovoltaiku.'), margin: [0, 12, 0, 0] });
+        (f.includes_jom ? ' a investice zahrnuje úpravy pro jednotné odběrné místo (JOM)' : ' a investice zahrnuje jen fotovoltaiku') +
+        (inp.battery_kwh ? ', baterii asi ' + cz(inp.battery_kwh, 1) + '\u00a0kWh' : '') + (inp.ev_stations ? ' a ' + cz(inp.ev_stations) + '\u00a0' + (inp.ev_stations === 1 ? 'nabíjecí stanici' : inp.ev_stations < 5 ? 'nabíjecí stanice' : 'nabíjecích stanic') : '') + '.', margin: [0, 12, 0, 0] });
       content.push({ stack: blk, unbreakable: true });
     } else {
       content.push(note('Výsledek výpočtu nebyl k dispozici.'));
@@ -348,15 +371,12 @@ var KALK_PDF = (function () {
   }
 
   // ── JOM dotazník ──
-  // u = { inputs: { apartments, distributor, breaker_type, fve, contracts, assumptions },
-  //       result: { level, balance_czk, year, month, apt_month, fve_part, spread, breaker_a } }, contact = { name, email, phone, organization }
+  // u = { inputs: { apartments, distributor, meter, breaker, exceptions, consumption, assumptions },
+  //       result: { level, balance_czk, year, month, apt_month, spread, electric_heating, breaker_a } }, contact = { name, email, phone, address }
   function buildJom(u, logoSvg, dateText, contact) {
     contact = contact || {};
     var i = u.inputs || {}, r = u.result || {}, b = r.balance_czk || {}, A = i.assumptions || {};
     var DIST = { cez: 'ČEZ Distribuce', egd: 'EG.D (E.ON)', pre: 'PREdistribuce' };
-    var COOK = { plyn: '1×25 A (vaření na plynu)', el: '3×20 A až 3×25 A (el. vaření)' };
-    var FVE = { have: 'již mají', plan: 'plánují', none: 'nemají' };
-    var CONTR = { individual: 'každý byt má vlastní smlouvu', common: 'společná smlouva už existuje', unknown: 'nevědí' };
     var VERDICT = {
       high: { title: 'Ano, úspora je velmi zajímavá', col: C.lime },
       mid: { title: 'Ano, úspora je přijatelná', col: '#E0B03A' },
@@ -370,12 +390,14 @@ var KALK_PDF = (function () {
     if (contact.name) rows.push(['Jméno a příjmení', contact.name]);
     if (contact.email) rows.push(['E-mail', contact.email]);
     if (contact.phone) rows.push(['Telefon', contact.phone]);
-    if (contact.organization) rows.push(['SVJ / organizace', contact.organization]);
+    if (contact.address) rows.push(['Adresa budovy', contact.address]);
     rows.push(['Počet bytů', i.apartments ? String(i.apartments) : 'nezadáno']);
     rows.push(['Distribuční území', DIST[i.distributor] || 'nezadáno']);
-    rows.push(['Jistič v bytech', COOK[i.breaker_type] || 'nezadáno']);
-    rows.push(['Fotovoltaika', FVE[i.fve] || 'neuvedeno']);
-    rows.push(['Smlouvy na elektřinu', CONTR[i.contracts] || 'neuvedeno']);
+    rows.push(['Elektroměr v bytech', i.meter || 'nezadáno']);
+    rows.push(['Jistič před elektroměrem', i.breaker || 'nezadáno']);
+    if (i.exceptions) rows.push(['Byty s jiným elektroměrem nebo jističem', i.exceptions]);
+    if (i.common) rows.push(['Společné prostory domu', i.common]);
+    rows.push(['Spotřeba na byt', i.consumption || 'nezadáno']);
     content.push(facts(rows));
 
     content.push(heading('Výsledek'));
@@ -391,8 +413,7 @@ var KALK_PDF = (function () {
       { label: 'HLAVNÍ JISTIČ JOM', text: brk || 'neurčeno', sub: 'orientační odhad' }
     ]));
     var verdict = [];
-    if (i.fve === 'have' && r.fve_part) verdict.push(note('Z toho lepší využití vaší fotovoltaiky přibližně ' + kcText(r.fve_part) + ' ročně.'));
-    else if (i.fve === 'plan') verdict.push(note('S fotovoltaikou se úspora ještě zvýší.'));
+    if (r.electric_heating) verdict.push(note('Při elektrickém topení může být potřeba větší hlavní jistič, skutečná úspora pak bude nižší.'));
     if (r.level === 'low') verdict.push(note('Při takové částce může investice a organizace převážit přínos.'));
     if (r.level === 'none') verdict.push(note('Při zadaných parametrech by JOM podle tohoto odhadu úsporu nepřineslo.'));
     if (verdict.length) content.push({ stack: verdict, margin: [0, 6, 0, 0], unbreakable: true });
@@ -408,8 +429,8 @@ var KALK_PDF = (function () {
       // „Dnes“ a „Po zavedení JOM“ vedle sebe, pod nimi čistá úspora
       var half = function (title, rows2) {
         return { width: '*', stack: [{ text: title, fontSize: 10, bold: true, margin: [0, 0, 0, 2] }, {
-          table: { widths: ['*', 62], body: rows2.map(function (r, k) {
-            var sum = k === rows2.length - 1;
+          table: { widths: ['*', 62], body: rows2.filter(Boolean).map(function (r, k, arr) {
+            var sum = k === arr.length - 1;
             return [{ text: r[0], color: sum ? C.text : C.muted, bold: sum }, { text: r[1], alignment: 'right', bold: sum }];
           }) },
           layout: {
@@ -426,11 +447,11 @@ var KALK_PDF = (function () {
           half('Dnes', [
             line('Jističe bytů a provoz měření', kcFull(b.jistice_dnes)),
             line('Stálé platby dodavatelům (každý byt)', kcFull(b.dodavatel_dnes)),
-            line('Společný elektroměr domu', kcFull(b.spolecne_dnes)),
+            b.spolecne_dnes > 0 ? line('Společné prostory domu', kcFull(b.spolecne_dnes)) : null,
             line('Celkem dnes', kcFull(b.dnes))
           ]),
           half('Po zavedení JOM', [
-            line('Hlavní jistič a provoz měření', kcFull(b.jistic_po)),
+            line('Hlavní jistič JOM (sazba C02d) a provoz měření', kcFull(b.jistic_po)),
             line('Stálá platba dodavateli (jedna)', kcFull(b.dodavatel_po)),
             line('Rozúčtování podružných měřidel', kcFull(b.rozuctovani)),
             line('Celkem po JOM', kcFull(b.po))
@@ -440,8 +461,7 @@ var KALK_PDF = (function () {
       content.push({ stack: [
         { text: 'Čistá úspora', fontSize: 10, bold: true, margin: [0, 12, 0, 2] },
         facts([
-          line('Čistá úspora bez FVE', kcFull(b.cista)),
-          line('Přínos FVE (lepší využití výroby)', i.fve === 'have' ? '+ ' + kcFull(b.fve) : 'nezapočteno')
+          line('Čistá úspora', kcFull(b.cista))
         ])
       ], unbreakable: true });
     }

@@ -12,13 +12,13 @@
 <link rel="apple-touch-icon" href="assets/images/fav_icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&icon_names=account_circle,add,arrow_forward,battery_charging_20,battery_charging_full,call,chat_bubble,check,check_circle,checklist,chevron_left,chevron_right,close,compare_arrows,description,eco,engineering,expand_content,expand_less,expand_more,fact_check,fire_extinguisher,gavel,gpp_bad,handshake,hub,info,local_fire_department,location_on,mail,menu_book,north_east,open_in_new,receipt_long,remove,roofing,schedule,search,security,solar_power,south_east,swap_horiz,table_chart,trending_up,visibility,visibility_off,work&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&icon_names=account_circle,add,apartment,arrow_forward,battery_charging_20,battery_charging_full,call,chat_bubble,check,check_circle,checklist,chevron_left,chevron_right,close,compare_arrows,description,eco,elevator,engineering,expand_content,expand_less,expand_more,fact_check,fire_extinguisher,gavel,gpp_bad,handshake,hub,info,local_fire_department,location_on,mail,menu_book,north_east,open_in_new,receipt_long,remove,roofing,schedule,search,security,solar_power,south_east,swap_horiz,table_chart,trending_up,visibility,visibility_off,work&display=swap" rel="stylesheet">
 <link rel="preload" href="embed/assets/index-4KlmoM9g.js" as="script" crossorigin fetchpriority="high">
 <link rel="preload" href="embed/assets/index-BUj2jGfs.css" as="style">
 <link rel="preload" href="/hdri/venice_sunset_512.hdr" as="fetch" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=29">
+<link rel="stylesheet" href="css/style.css?v=33">
 <link rel="stylesheet" href="css/guide-shared.css?v=26">
-<link rel="stylesheet" href="css/jom.css?v=47">
+<link rel="stylesheet" href="css/jom.css?v=613">
 <link rel="stylesheet" href="css/search.css?v=5">
 <link rel="stylesheet" href="css/navbar-mobile-v2.css">
 </head>
@@ -139,9 +139,11 @@
       <span class="guide-steps__sep" aria-hidden="true">›</span>
       <a href="pruvodce-fve.html" class="guide-steps__item"><span class="guide-steps__num">02</span><span class="guide-steps__label">FVE</span></a>
       <span class="guide-steps__sep" aria-hidden="true">›</span>
-      <span class="guide-steps__item"><span class="guide-steps__num">03</span><span class="guide-steps__label">TČ</span></span>
+      <span class="guide-steps__item"><span class="guide-steps__num">03</span><span class="guide-steps__label">Teplo a TUV</span></span>
       <span class="guide-steps__sep" aria-hidden="true">›</span>
-      <span class="guide-steps__item"><span class="guide-steps__num">04</span><span class="guide-steps__label">ZAT</span></span>
+      <span class="guide-steps__item"><span class="guide-steps__num">04</span><span class="guide-steps__label">Okna a dveře</span></span>
+      <span class="guide-steps__sep" aria-hidden="true">›</span>
+      <span class="guide-steps__item"><span class="guide-steps__num">05</span><span class="guide-steps__label">Zateplení</span></span>
     </nav>
   </div>
 
@@ -335,7 +337,7 @@
 
     <div class="jom-quiz__header">
       <p class="fve-eyebrow">Kalkulačka</p>
-      <h2 data-search-keys="podmínky JOM, kdy se JOM vyplatí, výpočet JOM, kolik ušetří JOM, rentabilita" class="jom-quiz__title" id="za-jakych-podminek-se-jom-vyplati">Za jakých podmínek se JOM vyplatí</h2>
+      <h2 data-search-keys="podmínky JOM, kdy se JOM vyplatí, výpočet JOM, kolik ušetří JOM, rentabilita" class="jom-quiz__title" id="za-jakych-podminek-se-jom-vyplati">Kolik můžete díky JOM ušetřit?</h2>
     </div>
 
     <div class="jom-quiz__stepper">
@@ -354,15 +356,8 @@
 
       <!-- Panel 1: údaje o domě -->
       <div class="jom-quiz__panel" id="quizPanel1">
-        <div class="jom-quiz__grid jom-quiz__grid--4">
-
-          <div class="jom-quiz__col">
-            <div class="jom-quiz__field">
-              <label class="fve-calc__label" for="quizApts">Počet bytů v domě</label>
-              <input type="number" class="jom-quiz__input" id="quizApts" min="4" max="300" placeholder="Zadejte počet" data-input="int" inputmode="numeric">
-              <p class="form-error" id="quizAptsErr" role="alert" hidden></p>
-            </div>
-          </div>
+        <div class="jom-quiz__inputs">
+        <div class="jom-quiz__grid jom-quiz__grid--3 jom-quiz__grid--full">
 
           <div class="jom-quiz__col">
             <div class="jom-quiz__field">
@@ -377,48 +372,115 @@
             </div>
           </div>
 
+        </div>
+
+        <section class="jom-quiz__group" aria-label="Byty v domě">
+          <div class="jom-quiz__grid jom-quiz__grid--3">
+
           <div class="jom-quiz__col">
             <div class="jom-quiz__field">
-              <label class="fve-calc__label" for="quizCooking">Typický jistič v&nbsp;bytech</label>
-              <select class="jom-quiz__select" id="quizCooking" required>
-                <option value="" selected disabled>Vyberte jistič</option>
-                <option value="plyn">1×25 A (vaření na plynu)</option>
-                <option value="el">3×20 A až 3×25 A (indukční desky, el. vaření)</option>
+              <label class="fve-calc__label" for="quizApts">Počet bytů v domě</label>
+              <input type="number" class="jom-quiz__input" id="quizApts" min="4" max="300" placeholder="Zadejte počet" data-input="int" inputmode="numeric">
+              <p class="form-error" id="quizAptsErr" role="alert" hidden></p>
+            </div>
+          </div>
+
+          <div class="jom-quiz__col">
+            <div class="jom-quiz__field">
+              <div class="jq-head"><label class="fve-calc__label" for="quizUse">Průměrná spotřeba na byt</label><label class="jq-switch"><input type="checkbox" id="quizUseSwitch"><span class="jq-switch__track" aria-hidden="true"></span><span class="jq-switch__text">Vlastní hodnota</span></label></div>
+              <select class="jom-quiz__select" id="quizUse" required>
+                <option value="" selected disabled>Vyberte spotřebu</option>
+                <option value="bez">Bez el. topení a ohřevu vody</option>
+                <option value="topeni">S elektrickým topením</option>
+                <option value="vlastni">Zadám vlastní hodnotu</option>
               </select>
-              <p class="form-error" id="quizCookingErr" role="alert" hidden></p>
+              <input type="number" class="jom-quiz__input jom-quiz__input--sub" id="quizUseCustom" min="500" max="30000" placeholder="Spotřeba na byt v kWh ročně" data-input="int" inputmode="numeric" aria-label="Průměrná roční spotřeba na byt v kWh" hidden>
+              <p class="form-error" id="quizUseErr" role="alert" hidden></p>
             </div>
           </div>
 
-        </div>
+          </div>
 
-        <div class="jom-quiz__grid jom-quiz__grid--3">
+          <div class="jom-quiz__grid jom-quiz__grid--3">
 
           <div class="jom-quiz__col">
             <div class="jom-quiz__field">
-              <span class="fve-calc__label" id="quizGrp1">Fotovoltaika (FVE)</span>
-              <div class="jom-quiz__radios" role="group" aria-labelledby="quizGrp1">
-                <label class="jom-quiz__radio"><input type="radio" name="quizFve" value="none"><span>Nemáme</span></label>
-                <label class="jom-quiz__radio"><input type="radio" name="quizFve" value="plan"><span>Plánujeme</span></label>
-                <label class="jom-quiz__radio"><input type="radio" name="quizFve" value="have"><span>Již máme</span></label>
-              </div>
+              <label class="fve-calc__label" for="quizPhase">Elektroměr v&nbsp;bytech</label>
+              <select class="jom-quiz__select" id="quizPhase" required>
+                <option value="" selected disabled>Vyberte typ</option>
+                <option value="1">Jednofázový</option>
+                <option value="3">Třífázový</option>
+              </select>
+              <p class="form-error" id="quizPhaseErr" role="alert" hidden></p>
             </div>
           </div>
 
           <div class="jom-quiz__col">
             <div class="jom-quiz__field">
-              <span class="fve-calc__label" id="quizGrp2">Aktuální stav smluv</span>
-              <div class="jom-quiz__radios" role="group" aria-labelledby="quizGrp2">
-                <label class="jom-quiz__radio"><input type="radio" name="quizContracts" value="individual"><span>Každý byt má vlastní smlouvu</span></label>
-                <label class="jom-quiz__radio"><input type="radio" name="quizContracts" value="common"><span>Společná smlouva už existuje</span></label>
-                <label class="jom-quiz__radio"><input type="radio" name="quizContracts" value="unknown"><span>Nevíme</span></label>
-              </div>
+              <label class="fve-calc__label" for="quizBreaker">Hodnota jističe</label>
+              <select class="jom-quiz__select" id="quizBreaker" required disabled>
+                <option value="" selected disabled>Vyberte elektroměr</option>
+              </select>
+              <p class="form-error" id="quizBreakerErr" role="alert" hidden></p>
             </div>
           </div>
 
+          </div>
+
+        <div class="jom-quiz__exc" id="quizExc">
+          <div class="jom-quiz__exc-rows" id="quizExcRows"></div>
+          <div class="jom-quiz__actions">
+            <button type="button" class="jom-quiz__link-btn" id="quizExcAdd" disabled>
+              <span class="ms-icon" aria-hidden="true">add</span><span id="quizExcAddText">Některé byty mají jiný elektroměr nebo jistič</span>
+            </button>
+          </div>
+          <p class="form-error" id="quizExcErr" role="alert" hidden></p>
         </div>
+        </section>
+
+        <button type="button" class="jom-quiz__detail-toggle" id="quizDetailToggle" aria-expanded="false" aria-controls="quizDetail">
+          <span class="jom-quiz__detail-text">Podrobnější výpočet</span>
+          <span class="ms-icon jom-quiz__detail-chev" aria-hidden="true">expand_more</span>
+        </button>
+
+        <div id="quizDetail" hidden>
+        <section class="jom-quiz__group" aria-label="Společné prostory domu">
+          <div class="jom-quiz__grid jom-quiz__grid--3">
+
+          <div class="jom-quiz__col">
+            <div class="jom-quiz__field">
+              <label class="fve-calc__label" for="quizCPhase">Elektroměr ve společných prostorách</label>
+              <select class="jom-quiz__select" id="quizCPhase" required>
+                <option value="" selected disabled>Vyberte typ</option>
+                <option value="1">Jednofázový</option>
+                <option value="3">Třífázový</option>
+              </select>
+              <p class="form-error" id="quizCPhaseErr" role="alert" hidden></p>
+            </div>
+          </div>
+
+          <div class="jom-quiz__col">
+            <div class="jom-quiz__field">
+              <label class="fve-calc__label" for="quizCBreaker">Hodnota jističe</label>
+              <select class="jom-quiz__select" id="quizCBreaker" required disabled>
+                <option value="" selected disabled>Vyberte elektroměr</option>
+              </select>
+              <p class="form-error" id="quizCBreakerErr" role="alert" hidden></p>
+            </div>
+          </div>
+
+          </div>
+        </section>
+
+        </div>
+
+        </div><!-- /inputs -->
 
         <div class="jom-quiz__footer">
           <button type="button" class="btn btn-primary jom-quiz__btn-next" data-next="2">Ukázat výsledek</button>
+          <div class="jom-quiz__upload" id="quizUploadBox">
+            <button type="button" class="btn btn-secondary jom-quiz__upload-btn" id="quizUpload" aria-haspopup="dialog" aria-controls="uploadModal">Nahrát vyúčtování</button>
+          </div>
         </div>
       </div>
 
@@ -453,8 +515,18 @@
           <p class="jomb-fve" id="quizEstFve" hidden></p>
 
           <div class="jomb-balance">
-            <p class="jomb-balance__title">Roční bilance <span>(včetně DPH)</span></p>
+            <div class="jomb-balance__head">
+              <p class="jomb-balance__title" id="quizBalanceTitle">Roční bilance <span>(včetně DPH)</span></p>
+              <div class="jom-stoggle" role="group" aria-label="Zobrazení výsledku">
+                <button type="button" class="jom-stoggle__btn is-active" id="quizViewTable" aria-pressed="true">Přehled</button>
+                <button type="button" class="jom-stoggle__btn" id="quizViewChart" aria-pressed="false">Graf 1f × 3f</button>
+              </div>
+            </div>
             <div class="jomb-balance__grid" id="quizBalance"></div>
+            <div class="jomb-chart" id="quizChartBox" hidden>
+              <div class="jomb-chart__legend" id="quizChartLegend"></div>
+              <div class="jomb-chart__plot" id="quizChart"></div>
+            </div>
           </div>
 
           <p class="jom-quiz__est-note" id="quizEstNote"></p>
@@ -475,13 +547,13 @@
               <input type="tel" class="jom-quiz__input" id="quizPhone" placeholder="+420 777 000 000" autocomplete="tel" data-input="tel">
             </div>
             <div class="jom-quiz__field">
-              <label class="fve-calc__label" for="quizOrg">Název SVJ / organizace <span class="jom-quiz__optional">(nepovinné)</span></label>
-              <input type="text" class="jom-quiz__input" id="quizOrg" placeholder="SVJ Příkladná 123" autocomplete="organization" maxlength="120">
+              <label class="fve-calc__label" for="quizAddress">Adresa budovy</label>
+              <input type="text" class="jom-quiz__input" id="quizAddress" placeholder="Příkladná 123, Praha" autocomplete="street-address" maxlength="200" required>
             </div>
           </div>
           <label class="form-consent">
             <input type="checkbox" id="quizConsent" required>
-            <span id="quizConsentText">Souhlasím se zpracováním svých osobních údajů (jméno, e-mail, telefon, organizace a&nbsp;odpovědi z&nbsp;kvízu) společností EnergoHub za účelem zaslání vyhodnocení a&nbsp;nabídky služeb k&nbsp;jednotnému odběrnému místu. Souhlas mohu kdykoli odvolat. Více v&nbsp;<a href="ochrana-osobnich-udaju.html" target="_blank" rel="noopener">Zásadách ochrany osobních údajů</a>.</span>
+            <span id="quizConsentText">Souhlasím se zpracováním svých osobních údajů (jméno, e-mail, telefon, adresa budovy a&nbsp;odpovědi z&nbsp;kvízu) společností EnergoHub za účelem zaslání vyhodnocení a&nbsp;nabídky služeb k&nbsp;jednotnému odběrnému místu. Souhlas mohu kdykoli odvolat. Více v&nbsp;<a href="ochrana-osobnich-udaju.html" target="_blank" rel="noopener">Zásadách ochrany osobních údajů</a>.</span>
           </label>
           <div class="jom-quiz__footer">
             <button type="submit" class="btn btn-primary">Odeslat poptávku</button>
@@ -660,22 +732,70 @@
 
 <script src="js/fve-subnav.js" defer></script>
 <script>(function(){var menu=document.getElementById('navMobile');var navbar=document.querySelector('.navbar');if(!menu||!navbar)return;new MutationObserver(function(){navbar.classList.toggle('navbar--menu-open',menu.classList.contains('is-open'));}).observe(menu,{attributes:true,attributeFilter:['class']});})();</script>
-<script src="js/input-filter.js?v=5" defer></script>
-<script src="js/kalk-constants.js?v=27"></script>
+<script src="js/input-filter.js?v=6" defer></script>
+<div class="jq-modal" id="uploadModal" hidden>
+  <div class="jq-modal__backdrop" data-close></div>
+  <div class="jq-modal__box" role="dialog" aria-modal="true" aria-label="Nahrát vyúčtování">
+    <button type="button" class="jq-modal__x" data-close aria-label="Zavřít"><span class="ms-icon" aria-hidden="true">close</span></button>
+    <form id="uploadForm" novalidate>
+      <div class="jq-modal__grid">
+        <div class="jom-quiz__field">
+          <label class="fve-calc__label" for="upName">Jméno a příjmení</label>
+          <input type="text" class="jom-quiz__input" id="upName" placeholder="Jan Novák" autocomplete="name" maxlength="100" required>
+        </div>
+        <div class="jom-quiz__field">
+          <label class="fve-calc__label" for="upEmail">E-mail</label>
+          <input type="email" class="jom-quiz__input" id="upEmail" placeholder="jan@svj-example.cz" autocomplete="email" maxlength="254" required>
+        </div>
+        <div class="jom-quiz__field">
+          <label class="fve-calc__label" for="upPhone">Telefon</label>
+          <input type="tel" class="jom-quiz__input" id="upPhone" placeholder="+420 777 000 000" autocomplete="tel" data-input="tel" required>
+        </div>
+      </div>
+      <div class="jom-quiz__field">
+        <span class="fve-calc__label" id="upFileLab">Vyúčtování</span>
+        <input type="file" id="upFile" class="jq-sr" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple aria-labelledby="upFileLab">
+        <button type="button" class="jq-drop" id="upPick">
+          <span class="ms-icon" aria-hidden="true">description</span>
+          <span class="jq-drop__text"><strong>Vybrat soubor nebo vyfotit</strong><span>PDF, JPG nebo PNG, až 3 soubory, celkem do 4&nbsp;MB</span></span>
+        </button>
+        <ul class="jq-files" id="upList" hidden></ul>
+      </div>
+      <label class="form-consent">
+        <input type="checkbox" id="upConsent" required>
+        <span id="upConsentText">Souhlasím se zpracováním svých osobních údajů (jméno, e-mail, telefon a&nbsp;nahrané vyúčtování) společností EnergoHub za účelem zpracování analýzy a&nbsp;zaslání nabídky služeb k&nbsp;jednotnému odběrnému místu. Souhlas mohu kdykoli odvolat. Více v&nbsp;<a href="ochrana-osobnich-udaju.html" target="_blank" rel="noopener">Zásadách ochrany osobních údajů</a>.</span>
+      </label>
+      <div class="form-hp" aria-hidden="true"><label>Web <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="form-error" id="upError" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary jq-modal__submit">Odeslat vyúčtování</button>
+    </form>
+    <div class="jq-modal__done" id="upDone" hidden>
+      <span class="ms-icon jq-modal__done-icon" aria-hidden="true">check_circle</span>
+      <h2 class="jq-modal__title" tabindex="-1" id="upDoneTitle">Vyúčtování jsme přijali</h2>
+      <p class="jq-modal__lead">Děkujeme. Analýzu vám pošleme na zadaný e-mail.</p>
+      <button type="button" class="btn btn-secondary" data-close>Zavřít</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/kalk-constants.js?v=34"></script>
 <script>KALK.vazNapovedu(['quizApts'],['quizAnnual'],KALK.SPOTREBA_NA_BYT,5000,130000);</script>
 <script src="js/tooltip.js" defer></script>
 <script src="js/submit-form.js" defer></script>
 <script src="js/navbar.js" defer></script>
 <script src="js/autofill.js" defer></script>
-<script src="js/kalk-ceny.js?v=4"></script>
-<script src="js/kalk-engine.js?v=25"></script>
-<script src="js/kalk-pdf.js?v=23" defer></script>
-<script src="js/jom-quiz.js?v=33" defer></script>
+<script src="js/kalk-ceny.js?v=5"></script>
+<script src="js/kalk-engine.js?v=29"></script>
+<script src="js/kalk-pdf.js?v=28" defer></script>
+<script src="js/jom-quiz.js?v=57" defer></script>
+<script src="js/jom-ui.js?v=6" defer></script>
+<script src="js/adresa-suggest.js?v=1" defer></script>
+<script src="js/jom-upload.js?v=1" defer></script>
 <script>(function(){var frame=document.querySelector('.fve-hero__3d-frame');var poster=document.getElementById('jomPoster');if(!frame||!poster)return;var done=false;function hide(){if(done)return;done=true;poster.classList.add('is-loaded');setTimeout(function(){poster.remove();},600);}window.addEventListener('message',function(e){if(e.data&&e.data.type==='hero3d:ready'&&e.source===frame.contentWindow)hide();});var t0=Date.now();(function poll(){var w;try{w=frame.contentWindow;}catch(e){}if((w&&w.__heroReady)||Date.now()-t0>10000){hide();return;}setTimeout(poll,150);})();})();</script>
 <script>(function(){if(!('ontouchstart' in window))return;var frame=document.querySelector('.fve-hero__3d-frame');if(!frame)return;var ov=document.createElement('div');ov.style.cssText='position:fixed;left:0;right:0;top:0;height:0;z-index:90;touch-action:pan-y;';document.body.appendChild(ov);function update(){var r=frame.getBoundingClientRect();var top=Math.max(0,r.top);var bottom=Math.min(window.innerHeight,r.bottom);if(bottom>top+4){ov.style.top=top+'px';ov.style.height=(bottom-top)+'px';}else{ov.style.height='0';}}update();window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);window.addEventListener('load',update);setTimeout(update,400);setTimeout(update,1200);var sx,sy;ov.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});ov.addEventListener('touchend',function(e){var t=e.changedTouches[0],dx=Math.abs(t.clientX-sx),dy=Math.abs(t.clientY-sy);if(dx<30&&dy<30){try{var r=frame.getBoundingClientRect(),cx=t.clientX-r.left,cy=t.clientY-r.top,el=frame.contentDocument.elementFromPoint(cx,cy);if(el){var btn=el.closest?el.closest('button,[role=button]'):null;(btn||el).click();}}catch(err){}}},{passive:true});})();</script>
 <script type="module" src="assets/js/search-overlay.js?v=2"></script>
 <script type="module" src="assets/js/search-inline.js"></script>
-<script src="js/input-clear.js?v=3" defer></script>
+<script src="js/input-clear.js?v=99" defer></script>
 <script src="js/lightbox.js?v=7" defer></script>
 </body>
 </html>

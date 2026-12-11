@@ -3,7 +3,7 @@
    Výjimky: data-no-clear, kompaktní čísla u posuvníků, pole s vlastním křížkem. */
 (function () {
   var SEL = 'input:not([type]),input[type=text],input[type=email],input[type=tel],input[type=number],input[type=url]';
-  var SKIP = '.form-hp input,[tabindex="-1"],[aria-hidden="true"],.mini-kalk__num,.fve-calc__number,[data-no-clear],.kalk-input-wrap input,.search-input,.slovnik__search';
+  var SKIP = '.form-hp input,[tabindex="-1"],[aria-hidden="true"],.mini-kalk__num,.fve-calc__number,.jom-quiz__exc-row input,[data-no-clear],.kalk-input-wrap input,.search-input,.slovnik__search';
   var items = [];
 
   function eligible(i) {

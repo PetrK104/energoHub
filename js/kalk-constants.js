@@ -21,6 +21,7 @@ var KALK = {
   FVE_PROVOZ_PODIL:  0.005,
   FVE_PROVOZ_MIN:    3000,
   // Společné prostory: roční spotřeba na byt a podíl, který pokryje FVE přímo (ODHAD, K OVĚŘENÍ); jen pro rozpis úspory
+  // PŘEVZATO (2026-12): 300 – 350 kWh/byt/rok s výtahem (bez výtahu asi 150 – 200). Používá se dolní hranice 300.
   SPOLECNE_KWH_NA_BYT: 300,
   // Společná spotřeba domu (hlavní kalkulačka): ODHAD, K OVĚŘENÍ. Výtah nebo společná kotelna / VZT: +300 kWh na byt a rok, bez nich +120.
   SPOLECNA_SPOTREBA_VYTAH_KWH_NA_BYT: 300,
@@ -28,7 +29,27 @@ var KALK = {
   // Podíl vyrobené elektřiny využitý v domě s JOM (bez baterie) klesá s poměrem výroby ke spotřebě r: podíl = A − B × r, v mezích MIN až MAX.
   // Při r = 0,6 (standardní dimenzování) vychází 60 % jako FVE_VLASTNI_PODIL. ODHAD, K OVĚŘENÍ z hodinových profilů.
   FVE_PODIL_A: 0.87, FVE_PODIL_B: 0.45, FVE_PODIL_MIN: 0.35, FVE_PODIL_MAX: 0.85,
-  SPOLECNE_PODIL:    0.5,
+  SPOLECNE_PODIL:    0.5,          // varianta A: FVE bez baterie
+  // PŘEVZATO (2026-12), jen varianty B a C: pokrytí společné spotřeby FVE + baterií 0,70 (rozpětí 0,60 – 0,75)
+  SPOLECNE_PODIL_BATERIE: 0.70,
+  // PŘEVZATO (2026-12): baterie LFP pro společné prostory (varianty B a C). Cena vč. podílu měniče a montáže, bez DPH; DPH_SNIZENA se přičítá ve výpočtu.
+  BATERIE_KWH_CENA:  13000,        // Kč/kWh bez DPH (rozpětí 12 000 – 15 000)
+  BATERIE_DOD:       0.90,         // využitelná kapacita
+  BATERIE_UCINNOST:  0.87,         // účinnost cyklu
+  BATERIE_ZIVOTNOST: 15,           // let (6 000 – 8 000 cyklů)
+  // PŘEVZATO (2026-12): dobíjecí stanice (varianta C)
+  WALLBOX_CENA:      45000,        // Kč/ks bez DPH, 11 kW (MID + OCPP) vč. montáže (35 000 – 55 000; příprava stání +20 000 se nepočítá)
+  EV_PODIL_BYTU:     { few: 0.03, tenth: 0.10, more: 0.15 },    // volby „Pár bytů“, „Asi 10 %“, „Víc než 10 %“ (potvrzeno majitelem 12/2026; dnes 1,5 %, novostavby za 5 let 10 – 15 %)
+  EV_CENA_KWH:       6.00,         // Kč/kWh vč. DPH, cena pro uživatele nabíjení = nákupní cena bez marže (rozúčtování bez licence ERÚ; v SVJ 5 – 6 Kč/kWh)
+  EV_KWH_ROK:        2850,         // spotřeba 1 EV: 15 000 km × 19 kWh/100 km
+  EV_DOMA:           0.80,         // podíl nabíjení doma
+  EV_PODIL_FVE:      0.20,         // podíl nabíjení z FVE (denní souběh; 15 – 25 %)
+  EV_PROVOZ_KWH:     0.50,         // Kč/kWh bez DPH, provoz a správa wallboxů (OCPP)
+  JISTIC_KC_A:       800,          // Kč za 1 A navýšení jističe (3f NN), novela vyhl. 16/2016 Sb. od 10/2025
+  STRECHA_KWP_M2_SIKMA: 0.16,      // kWp na 1 m² čisté plochy šikmé střechy (panely asi 450 Wp na 2,8 m² vč. okrajů a mezer); „Nevím“ počítá stejně
+  STRECHA_KWP_M2_PLOCHA: 0.10,     // kWp na 1 m² ploché střechy, rozestupy mezi řadami proti stínění
+  SIT_PATRO_KC:      35000,        // Kč/patro bez DPH, svislé páteřní vedení HDV, patrová rozvodnice, protipožární prostup (práce na rekonstrukci vnitřní sítě pro JOM); část na byt (20 000) pokrývá jomInvestice
+  WALLBOX_A:         16,           // ODHAD: jistič 16 A na 1 stanici 11 kW (bez řízení zátěže)
   // Koeficient výnosu podle orientace střechy (jedna tabulka pro všechny nástroje)
   // Klíče JZ a Z zůstávají kvůli starým odkazům a uloženým poptávkám, ve výběru se nabízejí sloučené (JV = JV / JZ, V = V / Z).
   // P = plochá střecha: průměr jižního uspořádání panelů (asi 0,91) a východo-západního (asi 0,83) podle PVGIS (JRC).
@@ -182,7 +203,7 @@ KALK.spolecnaSpotreba = function (byty, vytah) {
 // Nejistoty jednotlivých vstupů (± podíl). Základ = ceny nabídek a nepřesnost modelu, když uživatel zná všechno.
 // Každý neznámý (odhadnutý) vstup přidá svou nejistotu; skládají se v kvadratuře, protože na sobě nezávisí
 // a málokdy jsou všechny odhady špatně současně (odmocnina ze součtu čtverců, ne prostý součet).
-KALK.NEJISTOTA = { zaklad: 0.10, spotreba: 0.15, zaloha: 0.10, orientace: 0.10, distributor: 0.10, pripojeni: 0.08 };
+KALK.NEJISTOTA = { zaklad: 0.10, spotreba: 0.15, zaloha: 0.10, orientace: 0.10, distributor: 0.10, pripojeni: 0.08, spolecne: 0.10, nabijeni: 0.15 };   // spolecne, nabijeni = ODHAD nejistoty, když uživatel zvolí „Neznám“ (varianty B, C)
 
 // Roční spotřeba domu z měsíční zálohy na elektřinu v typickém bytě (Kč vč. DPH).
 // Záloha obsahuje stálé platby (jistič, provoz nesíťové infrastruktury, stálá platba dodavateli); ty se odečtou
@@ -274,7 +295,7 @@ KALK.tcInvestice = function (byty) {
 
 // Verze výpočtu a snímek předpokladů. Ukládá se spolu s poptávkou (Supabase), aby šlo zpětně poznat,
 // z jakých cen a konstant byl výsledek spočítaný. Při změně cen nebo vzorců zvyšte KALK.VERZE.
-KALK.VERZE = '2026-12-02a';
+KALK.VERZE = '2026-12-10b';
 KALK.predpoklady = function () {
   var ceny = (typeof KALK_CENY !== 'undefined') ? KALK_CENY : null;
   return {
@@ -282,6 +303,7 @@ KALK.predpoklady = function () {
     ceniky_platnost: ceny ? ceny.platnost : null,
     jom_na_byt: KALK.JOM_NA_BYT,
     spotreba_na_byt: KALK.SPOTREBA_NA_BYT,
+    spolecne_kwh_na_byt: KALK.SPOLECNE_KWH_NA_BYT,
     cena_el: KALK.FVE_CENA_EL,
     oceneni_kwh: KALK.FVE_OCENENI_KWH,
     fve_cena_kwp_bez_dph: KALK.FVE_CENA_KWP,

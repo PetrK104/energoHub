@@ -12,10 +12,10 @@
 <link rel="apple-touch-icon" href="assets/images/fav_icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&icon_names=account_circle,add,arrow_forward,battery_charging_20,battery_charging_full,call,chat_bubble,check,check_circle,checklist,chevron_left,chevron_right,close,compare_arrows,description,eco,engineering,expand_content,expand_less,expand_more,fact_check,fire_extinguisher,gavel,gpp_bad,handshake,hub,info,local_fire_department,location_on,mail,menu_book,north_east,open_in_new,receipt_long,remove,roofing,schedule,search,security,solar_power,south_east,swap_horiz,table_chart,trending_up,visibility,visibility_off,work&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=29">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&icon_names=account_circle,add,apartment,arrow_forward,battery_charging_20,battery_charging_full,call,chat_bubble,check,check_circle,checklist,chevron_left,chevron_right,close,compare_arrows,description,eco,elevator,engineering,expand_content,expand_less,expand_more,fact_check,fire_extinguisher,gavel,gpp_bad,handshake,hub,info,local_fire_department,location_on,mail,menu_book,north_east,open_in_new,receipt_long,remove,roofing,schedule,search,security,solar_power,south_east,swap_horiz,table_chart,trending_up,visibility,visibility_off,work&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=33">
 <link rel="stylesheet" href="css/guide-shared.css?v=14">
-<link rel="stylesheet" href="css/jom.css?v=8">
+<link rel="stylesheet" href="css/jom.css?v=613">
 <link rel="stylesheet" href="css/search.css?v=5">
 <link rel="stylesheet" href="css/navbar-mobile-v2.css">
 </head>
@@ -385,6 +385,47 @@
 
       <p class="jom-savecalc__footnote">Ilustrativní příklad pro dům s&nbsp;12 jednotkami; úspora je čistá, po odečtení nového hlavního jističe domu a&nbsp;nákladů na odečty. Skutečná úspora závisí na počtu a&nbsp;typu elektroměrů v&nbsp;konkrétním domě.</p>
 
+
+    <!-- Úspora na rezervovaném příkonu a hlavním jištění -->
+    <div class="jom-savecalc">
+
+      <h2 data-search-keys="rezervovaný příkon, hlavní jistič, souběh, stálé platby, jistič, úspora na jištění" class="jom-sharing__title" id="uspora-na-prikonu-a-jisteni">Úspora na rezervovaném příkonu a hlavním jištění</h2>
+
+      <p class="jom-savecalc__lead">Za jistič a rezervovaný příkon se platí pevná částka měsíčně, bez ohledu na to, kolik elektřiny dům odebere. Dnes tuto platbu nese každý byt zvlášť. Po sloučení do jednoho odběrného místa se platí jen za hlavní jistič celého domu.</p>
+
+      <p class="jom-savecalc__explain-label">Proč lze hlavní jištění snížit</p>
+      <ul class="jom-savecalc__explain-list">
+        <li>Všechny byty nikdy neběží na maximu současně, proto hlavní jistič nemusí odpovídat součtu jističů všech bytů.</li>
+        <li>Každý byt může zůstat na svých 25&nbsp;A, hlavní jistič domu ale může klesnout například z&nbsp;3×80&nbsp;A na 3×60&nbsp;A.</li>
+        <li>Rezervovaný příkon se počítá za celý dům, ne za každý byt zvlášť.</li>
+      </ul>
+
+      <div class="jom-savecalc__rows">
+            <div class="jom-savecalc__row">
+              <div class="jom-savecalc__row-left">
+                <span class="jom-savecalc__row-label">Úspora na jednu bytovou jednotku</span>
+                <span class="jom-savecalc__row-calc">orientační odhad</span>
+              </div>
+              <span class="jom-savecalc__row-value">~&nbsp;1&nbsp;200&nbsp;Kč/rok</span>
+            </div>
+            <div class="jom-savecalc__row jom-savecalc__row--total">
+              <div class="jom-savecalc__row-left">
+                <span class="jom-savecalc__row-label">Úspora pro celý dům</span>
+                <span class="jom-savecalc__row-calc">orientační odhad</span>
+              </div>
+              <span class="jom-savecalc__row-value">12–15&nbsp;tis.&nbsp;Kč/rok</span>
+            </div>
+      </div>
+
+      <p class="jom-savecalc__footnote">Orientační odhad. Skutečná výše závisí na počtu bytů, jejich jističích a na hlavním jističi, který pro dům navrhne projektant.</p>
+
+      <p class="jom-savecalc__explain-label jom-savecalc__explain-label--gap">Stálé platby se platí i bez odběru</p>
+      <ul class="jom-savecalc__explain-list jom-savecalc__explain-list--strong">
+        <li>Zákazník se dvěma sloučenými elektroměry a fotovoltaikou v létě odebral ze sítě <strong>0&nbsp;MWh</strong> → přesto zaplatil přes <strong>10&nbsp;tis.&nbsp;Kč</strong>.</li>
+        <li>Stálé platby za jistič a rezervovaný příkon u něj dělaly skoro <strong>4&nbsp;tis.&nbsp;Kč</strong> měsíčně, tedy zhruba <strong>50&nbsp;tis.&nbsp;Kč</strong> ročně.</li>
+      </ul>
+
+    </div>
     </div>
 </div>
 </section>
@@ -493,7 +534,7 @@
   </div>
 </footer>
 
-<script src="js/kalk-constants.js?v=27"></script>
+<script src="js/kalk-constants.js?v=34"></script>
 <script src="js/navbar.js" defer></script>
 <script src="js/autofill.js" defer></script>
 <script>(function(){var menu=document.getElementById('navMobile');var navbar=document.querySelector('.navbar');if(!menu||!navbar)return;new MutationObserver(function(){navbar.classList.toggle('navbar--menu-open',menu.classList.contains('is-open'));}).observe(menu,{attributes:true,attributeFilter:['class']});})();</script>

@@ -15,38 +15,64 @@ var KALK_ENGINE = (function () {
     return byty * (pevne + promenne + poze) * KALK.DPH;
   }
 
-  // ── Dotazník JOM, verze B: čistá roční bilance (částky včetně DPH) ──
-  // o = { byty, zona: '' | 'cez' | 'egd' | 'pre' (prázdné = průměr), vareni: '' | 'plyn' | 'el' (prázdné = průměr),
+  // ── Dotazník JOM: čistá roční bilance (částky včetně DPH) ──
+  // o = { byty, zona: '' | 'cez' | 'egd' | 'pre' (prázdné = průměr),
+  //       skupiny: [{ faze: 1 | 3, a: 25, pocet: 12 }, ...]  jistič před elektroměrem v bytech (součet pocet = byty),
+  //       topeni: true = byty s elektrickým topením (větší hlavní jistič),
+  //       spolecne: { faze: 1 | 3, a: 16 }  elektroměr a jistič společných prostor domu (výtah, osvětlení; sazba D02d), bez zadání jistič z KALK_CENY.spolecne_om_jistic,
+  //       vareni: '' | 'plyn' | 'el'  starší zadání bez skupin (plyn = 1×25 A, el = 3×20 A, prázdné = průměr obojího),
   //       fve: 'none' | 'plan' | 'have' }
-  // Dnes: jistič a provoz každého bytu + stálá platba dodavateli za každý byt.
-  // Po JOM: hlavní jistič + provoz + jedna stálá platba + rozúčtování podružných měřidel.
-  // Hlavní jistič podle počtu bytů a způsobu vaření (plyn = byty 1×25 A, elektřina = byty 3×20 A).
+  // Dnes: jistič (sazba D02d) a provoz měření každého bytu + stálá platba dodavateli za každý byt + společný elektroměr domu.
+  // Po JOM: hlavní jistič v sazbě C02d (JOM dodává elektřinu i do bytů) + provoz + jedna stálá platba + rozúčtování podružných měřidel.
+  // Velikost hlavního jističe: ODHAD podle počtu bytů (tabulka níže, údaj majitele webu), skutečný určí projektant.
+  var PASMA_A = [16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160];
   function hlavniJisticB(byty, vareni) {
     if (vareni === 'plyn') return byty <= 15 ? 40 : byty <= 30 ? 63 : byty <= 50 ? 80 : 125;
     return byty <= 15 ? 63 : byty <= 30 ? 100 : byty <= 50 ? 125 : 160;
   }
-  function cenaHlavniD02d(t, a) {
-    if (a === 40) return t.jistic['3x40'];
-    if (a === 63) return t.hlavni.a63;
-    return a * t.hlavni.kc_na_a;
+  // Jednofázový jistič do 1×25 A má jednu cenu, třífázový podle hodnoty (3×16, 3×20, 3×25, 3×32 A)
+  function klicJistice(faze, a) { return faze === 1 ? '1x25' : '3x' + a; }
+  // Platba za hlavní jistič 3×a A: cena nejbližšího pásma nahoru, nad 3×160 A se platí za každý 1 A
+  function cenaHlavni(t, a) {
+    for (var i = 0; i < PASMA_A.length; i++) if (PASMA_A[i] >= a) return t.jistic['3x' + PASMA_A[i]];
+    return t.kc_na_a != null ? a * t.kc_na_a : null;
+  }
+  // Hlavní jistič JOM podle podílu třífázových bytů: od řádku „plyn“ (jen jednofázové) po řádek „elektřina“ (jen třífázové)
+  // nebo byty s elektrickým topením; výsledek se zaokrouhlí na nejbližší pásmo nahoru
+  function hlavniPodleSkupin(byty, skupiny, topeni) {
+    var tri = 0;
+    skupiny.forEach(function (g) { if (g.faze === 3) tri += g.pocet; });
+    var podil = topeni ? 1 : (byty ? tri / byty : 0);
+    var plyn = hlavniJisticB(byty, 'plyn'), el = hlavniJisticB(byty, 'el');
+    var a = plyn + (el - plyn) * podil;
+    for (var i = 0; i < PASMA_A.length; i++) if (PASMA_A[i] >= a - 1e-9 && PASMA_A[i] >= 40) return PASMA_A[i];
+    return PASMA_A[PASMA_A.length - 1];
   }
   function jomBilance(o) {
     var c = (typeof KALK_CENY !== 'undefined') ? KALK_CENY : null;
     if (!c || c.provoz_nesitove_infrastruktury == null || c.dodavatel_stala_platba == null || c.rozuctovani_na_byt == null || c.rozuctovani_dum == null) return null;
     var zones = o.zona ? [o.zona] : ['cez', 'egd', 'pre'];
-    var vars = o.vareni ? [o.vareni] : ['plyn', 'el'];
+    var skup = o.skupiny && o.skupiny.length ? o.skupiny : null;
+    var vars = skup ? ['skupiny'] : (o.vareni ? [o.vareni] : ['plyn', 'el']);
     var provoz = c.provoz_nesitove_infrastruktury, D = KALK.DPH, byty = o.byty;
     var sum = null, n = 0, aLo = Infinity, aHi = 0;
     zones.forEach(function (zk) {
-      var t = c.distribuce[zk] && c.distribuce[zk].D02d;
+      var d = c.distribuce[zk], t = d && d.D02d, tc = d && d.C02d;
       vars.forEach(function (v) {
-        if (!t || !t.hlavni || t.jistic['3x40'] == null || t.jistic[c.spolecne_om_jistic] == null) return;
-        var a = hlavniJisticB(byty, v);
-        var hlavni = cenaHlavniD02d(t, a);
+        var kSpol = o.spolecne === null ? null : (o.spolecne ? klicJistice(o.spolecne.faze, o.spolecne.a) : c.spolecne_om_jistic);
+        if (!t || !tc || (kSpol && t.jistic[kSpol] == null)) return;
+        var groups = skup || [v === 'plyn' ? { faze: 1, a: 25, pocet: byty } : { faze: 3, a: 20, pocet: byty }];
+        var a = skup ? hlavniPodleSkupin(byty, skup, o.topeni) : hlavniJisticB(byty, v);
+        var hlavni = cenaHlavni(tc, a), jistice = 0, bad = hlavni == null;
+        groups.forEach(function (g) {
+          var cena = t.jistic[klicJistice(g.faze, g.a)];
+          if (cena == null) bad = true; else jistice += g.pocet * (cena + provoz);
+        });
+        if (bad) return;
         var r = {
-          jistice_dnes: byty * (t.jistic[v === 'plyn' ? '1x25' : '3x20'] + provoz) * 12 * D,
+          jistice_dnes: jistice * 12 * D,
           dodavatel_dnes: byty * c.dodavatel_stala_platba * 12 * D,
-          spolecne_dnes: (t.jistic[c.spolecne_om_jistic] + provoz + c.dodavatel_stala_platba) * 12 * D,
+          spolecne_dnes: kSpol ? (t.jistic[kSpol] + provoz + c.dodavatel_stala_platba) * 12 * D : 0,
           jistic_po: (hlavni + provoz) * 12 * D,
           dodavatel_po: c.dodavatel_stala_platba * 12 * D,
           rozuctovani: (c.rozuctovani_dum + byty * c.rozuctovani_na_byt) * 12 * D
@@ -62,17 +88,17 @@ var KALK_ENGINE = (function () {
     sum.po = sum.jistic_po + sum.dodavatel_po + sum.rozuctovani;
     sum.cista = sum.dnes - sum.po;
     sum.hlavni_a_lo = aLo; sum.hlavni_a_hi = aHi;
-    // FVE: jen při „Již máme“; výkon neznáme, odhad 1 kWp na byt
+    sum.sazba_po = 'C02d';
+    // FVE: jen při „Již máme“ (starší zadání); výkon neznáme, odhad 1 kWp na byt
     var B = KALK.JOM_B;
     sum.fve = 0;
     if (o.fve === 'have') {
       sum.fve_kwp = byty * B.kwp_na_byt;
-      // Přínos JOM: víc využité výroby (místo přetoku do sítě za výkup)
       sum.fve = sum.fve_kwp * KALK.FVE_VYROBA_NA_KWP * (B.vlastni_s_jom - B.vlastni_bez_jom) * (B.kc_kwh - B.vykup_kwh);
     }
     sum.celkem = sum.cista + sum.fve;
     // Neznámé vstupy rozšiřují rozpětí (pravidlo ±15 % / ±25 %)
-    sum.neznamych = (o.zona ? 0 : 1) + (o.vareni ? 0 : 1) + (o.fve === 'have' ? 1 : 0);
+    sum.neznamych = (o.zona ? 0 : 1) + (skup || o.vareni ? 0 : 1) + (o.fve === 'have' ? 1 : 0);
     return sum;
   }
 
@@ -99,7 +125,9 @@ var KALK_ENGINE = (function () {
     var podilBez   = KALK.FVE_VLASTNI_BEZ_JOM + bonusBat;
     var vykonIdeal = spotreba * podilS / (KALK.FVE_VYROBA_NA_KWP * orient);
     // Horní mez: NZÚ (3 kWp na byt), střecha (asi 1,5 kWp na byt) a 99 kWp (limit bez licence ERÚ)
-    var vykonMax   = Math.min(byty * N.MAX_KWP_NA_BYT, byty * KALK.FVE_STRECHA_KWP_NA_BYT, KALK.FVE_MAX_KWP);
+    // Střecha: zadaná plocha (inp.strechaKwp = výkon, který se na ni vejde) nahrazuje odhad 1,5 kWp na byt
+    var strechaKwp = inp.strechaKwp > 0 ? inp.strechaKwp : byty * KALK.FVE_STRECHA_KWP_NA_BYT;
+    var vykonMax   = Math.min(byty * N.MAX_KWP_NA_BYT, strechaKwp, KALK.FVE_MAX_KWP);
     var vykon      = Math.round(Math.max(N.MIN_KWP, Math.min(vykonIdeal, vykonMax)));
     var fveOmezeni = vykonIdeal > vykonMax ? 'max' : (vykonIdeal < N.MIN_KWP ? 'min' : '');
     // Existující systém (zadaný výkon) přebije dopočtený výkon

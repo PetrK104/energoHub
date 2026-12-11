@@ -34,6 +34,7 @@
   var done = false;  // po odeslání poptávky se do kroků nedá vracet
   function showStep(step) {
     if (done) return;
+    if (step === 2 && !window.EH_FVE_LAST) return;   // výsledky existují až po vyplnění povinných polí
     markStepper(step);
     if (step === 1) {
       stepCalc.hidden = false;
@@ -48,21 +49,36 @@
   }
 
   function fillSummary() {
-    var list    = document.getElementById('formSummaryList');
+    var list = document.getElementById('formSummaryList');
     if (!list) return;
-    var apts    = document.getElementById('calcAptsNum');
-    var consump = document.getElementById('calcAdvance');
-    var orient  = document.querySelector('input[name="calcOrient"]:checked');
-    var battery = document.querySelector('input[name="calcBattery"]:checked');
-    var jom     = document.querySelector('input[name="calcJom"]:checked');
-    var battLabel  = { no: 'Bez baterie', yes: 'S baterií' };
-    list.innerHTML = [
-      '<li>' + (apts ? apts.value : '—') + ' bytů</li>',
-      '<li>Orientace: ' + (orient ? orient.value : '—') + '</li>',
-      (consump && consump.value ? '<li>Záloha na elektřinu v bytě: ' + consump.value + ' Kč / měsíc</li>' : ''),
-      '<li>' + (battery ? battLabel[battery.value] : '—') + '</li>',
-      '<li>' + (jom && jom.value === 'no' ? 'Bez JOM' : 'S JOM') + '</li>',
-    ].join('');
+    var $ = function (id) { return document.getElementById(id); };
+    var chk = function (id) { var e = $(id); return !!(e && e.checked); };
+    var val = function (id) { var e = $(id); return e && e.value ? e.value : ''; };
+    var rad = function (n) { return document.querySelector('input[name="' + n + '"]:checked'); };
+    var txt = function (r) { var sp = r && r.parentNode.querySelector('span'); return sp ? sp.textContent.trim() : ''; };
+    var nbsp = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); };
+    var variant = rad('calcVariant'), v = variant ? variant.value : 'A';
+    var varLabel = { A: 'Fotovoltaika', B: 'FVE + baterie pro společné prostory', C: 'FVE + baterie + dobíjecí stanice' };
+    var orientLabel = { N: 'Nevím', J: 'J – jih', JV: 'JV / JZ – jihovýchod / jihozápad', V: 'V / Z – východ / západ', S: 'S – sever', P: 'Plochá střecha' };
+    var orient = rad('calcOrient'), ev = rad('calcEv'), pay = rad('calcEvPay'), jom = rad('calcJom');
+    var rows = [
+      ['Varianta řešení', varLabel[v]],
+      ['Počet bytových jednotek', val('calcAptsNum')],
+      ['Záloha na elektřinu', chk('calcConsumptionUnknown') ? 'neznámá' : (val('calcAdvance') ? nbsp(val('calcAdvance')) + ' Kč / měsíc na byt' : '')]
+    ];
+    if (v === 'B' || v === 'C') rows.push(['Společné prostory', chk('calcCommonUnknown') ? 'neznámé' : (val('calcCommon') ? nbsp(val('calcCommon')) + ' Kč / rok' : '')]);
+    if (v === 'C') {
+      rows.push(['Stání k nabíjení', chk('calcSpotsUnknown') ? 'neznámý počet' : (val('calcSpots') ? nbsp(val('calcSpots')) + ' stání' : '')]);
+      rows.push(['Zájem o nabíjení', txt(ev)]);
+      rows.push(['Platba za nabíjení', txt(pay)]);
+    }
+    rows.push(['Orientace střechy', orient ? (orientLabel[orient.value] || txt(orient)) : '']);
+    rows.push(['Plocha střechy', val('calcRoof') ? nbsp(val('calcRoof')) + ' m²' : '']);
+    rows.push(['Počet pater', val('calcFloors')]);
+    rows.push(['Sdílení (JOM)', jom && jom.value === 'no' ? 'Bez JOM' : 'S JOM']);
+    list.innerHTML = rows.filter(function (r) { return r[1]; }).map(function (r) {
+      return '<div><dt>' + r[0] + '</dt><dd>' + r[1].charAt(0).toUpperCase() + r[1].slice(1) + '</dd></div>';
+    }).join('');
   }
 
   // Výsledky z kalkulačky: velká čísla v jednom řádku (hodnoty, jednotky i popisky se čtou přímo z kroku 1)
@@ -93,11 +109,29 @@
       L.push('Vstupy: ' + i.apartments + ' bytů, roční spotřeba ' +
         (i.monthly_advance_czk ? cz(Math.round(i.annual_consumption_kwh / 1000)) + ' MWh (odhad ze zálohy ' + cz(i.monthly_advance_czk) + ' Kč/měs. na byt)' : i.annual_consumption_kwh ? cz(Math.round(i.annual_consumption_kwh / 1000)) + ' MWh (zadáno)' : 'odhadnutá') +
         (KALK.orientVeta(i.orientation) ? ', ' + KALK.orientVeta(i.orientation) + (i.orientation_touched ? '' : ' (nezměněno)') : '') + '.');
-      L.push('Varianta: FVE ' + cz(f.fve_kwp) + ' kWp' + (f.limited_by === 'max' ? ' (horní mez výkonu)' : f.limited_by === 'min' ? ' (spodní mez výkonu)' : '') +
-        ', ' + (f.includes_jom ? 's JOM' : 'bez JOM') + ', ' + (f.battery ? 's baterií' : 'bez baterie') + '.');
+      var varName = { A: 'Fotovoltaika', B: 'FVE + baterie pro společné prostory', C: 'FVE + baterie + dobíjecí stanice' }[i.variant] || 'Fotovoltaika';
+      L.push('Varianta: ' + varName + ' – FVE ' + cz(f.fve_kwp) + ' kWp' + (f.limited_by === 'max' ? ' (horní mez výkonu)' : f.limited_by === 'min' ? ' (spodní mez výkonu)' : '') +
+        ', ' + (f.includes_jom ? 's JOM' : 'bez JOM') + ', ' + (f.battery ? 's baterií' + (i.battery_kwh ? ' asi ' + cz(i.battery_kwh) + ' kWh' : '') : 'bez baterie') + '.');
+      if (i.variant === 'B' || i.variant === 'C') {
+        L.push('Společné prostory: ' + (i.common_unknown || !i.common_electricity_czk_year ? 'náklad neznámý (odhad 300 kWh na byt ročně)' : cz(i.common_electricity_czk_year) + ' Kč ročně') + '.');
+      }
+      if (i.variant === 'C') {
+        var evTxt = { few: 'pár bytů', tenth: 'asi 10 % bytů', more: 'víc než 10 % bytů', unknown: 'neznámý (počítáno nejnižší podíl)' }[i.ev_interest] || '—';
+        L.push('Nabíjení: zájem ' + evTxt + ', ' + (i.ev_spots_unknown || !i.ev_parking_spots ? 'počet stání neznámý' : cz(i.ev_parking_spots) + ' stání') +
+          ', ' + (i.ev_stations ? cz(i.ev_stations) + (i.ev_stations === 1 ? ' stanice, ' : i.ev_stations < 5 ? ' stanice, ' : ' stanic, ') : '') + (i.ev_count ? cz(i.ev_count) + (i.ev_count === 1 ? ' auto, ' : i.ev_count < 5 ? ' auta, ' : ' aut, ') : '') + (i.ev_payer === 'house' ? 'nabíjení platí dům' : 'nabíjení platí uživatel') + '.');
+      }
+      if (i.roof_area_m2 || i.floors) {
+        L.push('Dům: ' + [i.roof_area_m2 ? 'plocha střechy ' + cz(i.roof_area_m2) + ' m²' : '', i.floors ? cz(i.floors) + ' pater' : ''].filter(Boolean).join(', ') + '.');
+      }
       L.push('Investice ' + E.fmtKc(f.investment_czk.lo, f.investment_czk.hi) + ', úspora ' + E.fmtKc(f.saving_year_czk.lo, f.saving_year_czk.hi) +
         ' ročně (' + cz(f.saving_apt_month_czk.lo) + ' – ' + cz(f.saving_apt_month_czk.hi) + ' Kč na byt měsíčně), návratnost ' +
         E.fmtLet(f.payback_years.lo, f.payback_years.hi) + '.');
+      var bd = f.saving_breakdown_czk;
+      if (bd) {
+        var bdNames = { common: 'společné prostory', flats: 'byty', battery: 'baterie', ev: 'nabíjení aut' };
+        var bdTxt = Object.keys(bdNames).filter(function (k) { return bd[k]; }).map(function (k) { return bdNames[k] + ' ' + E.fmtKc(bd[k].lo, bd[k].hi); });
+        if (bdTxt.length) L.push('Z čeho úspora vzniká: ' + bdTxt.join(', ') + ' ročně.');
+      }
       if (c && c.saving_with_jom_czk != null && c.saving_without_jom_czk != null) {
         L.push('Srovnání: úspora s JOM ' + cz(c.saving_with_jom_czk) + ' Kč ročně, bez JOM ' + cz(c.saving_without_jom_czk) + ' Kč ročně.');
       }
@@ -118,6 +152,10 @@
       investice_od_kc: f.investment_czk.lo, investice_do_kc: f.investment_czk.hi,
       uspora_rocne_od_kc: f.saving_year_czk.lo, uspora_rocne_do_kc: f.saving_year_czk.hi,
       navratnost_od_roky: f.payback_years.lo, navratnost_do_roky: f.payback_years.hi,
+      varianta: { A: 'FVE', B: 'FVE + baterie', C: 'FVE + baterie + nabíjení' }[i.variant] || 'FVE',
+      jom: f.includes_jom ? 's JOM' : 'bez JOM',
+      baterie_kwh: i.battery_kwh || null,
+      nabijeci_stanice: i.ev_stations || null,
       verze_vypoctu: (window.KALK && KALK.VERZE) || null
     };
   }
@@ -157,7 +195,7 @@
       var pdfData = { inputs: inputsOut, result: last ? last.result : null };
       var pdfContact = {
         name: field('jmeno'), email: field('email'), phone: field('telefon'),
-        street: field('ulice'), city: field('mesto'), zip: field('psc').replace(/\s/g, ''),
+        street: field('ulice'), city: '', zip: '',
         note: field('poznamka')
       };
       ui.start();
@@ -166,8 +204,8 @@
         email: field('email'),
         phone: field('telefon'),
         street: field('ulice'),
-        city: field('mesto'),
-        zip: field('psc').replace(/\s/g, ''),
+        city: '',
+        zip: '',
         note: field('poznamka'),
         vstupy: inputsOut,
         vysledek: { schema: 3, vypocet: last ? last.result : null, zobrazeno: calcInputs.displayed },

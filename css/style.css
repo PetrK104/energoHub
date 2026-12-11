@@ -1748,6 +1748,19 @@ a.guide-steps__item:hover .guide-steps__label {
   .guide-steps__item {
     padding:8px 12px
   }
+  .guide-steps {
+    max-width:100%;
+    overflow-x:auto;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch
+  }
+  .guide-steps::-webkit-scrollbar {
+    display:none
+  }
+  .guide-steps__item,
+  .guide-steps__sep {
+    flex-shrink:0
+  }
 }
 
 .home-faq__container {
@@ -2358,7 +2371,7 @@ select:autofill{
 @media(max-width:760px){:root{--search-gap:48px}}
 :root{--shadow-sm:0 8px 24px rgba(0,0,0,.3);--shadow-md:0 12px 32px rgba(0,0,0,.45);--shadow-lg:0 24px 60px rgba(0,0,0,.55)}
 html body :is(input,textarea,select)[class]:focus-visible,
-html body :is(.kontakt-form,.forum-modal,.forum-hero__auth,.kalk-refine__field) :is(input,textarea,select):focus-visible{outline:none;border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
+html body :is(.kontakt-form,.forum-modal,.forum-hero__auth,.kalk-refine__field) :is(input,textarea,select):focus-visible{outline:none;border-color:var(--lime);box-shadow:none}
 html body :is(input,textarea,select)[class][aria-invalid=true],
 html body :is(input,textarea,select)[class][aria-invalid=true]:focus,
 html body :is(input,textarea,select)[class][aria-invalid=true]:focus-visible,
@@ -2403,3 +2416,9 @@ html body select:not([multiple]){
 .guide-qa--footer + .site-search{padding-top:0}
 .jom-worth__toggle-btn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
 .slovnik__letter-btn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+
+/* Našeptávač adres */
+.adr-sug{position:absolute;left:0;right:0;top:100%;z-index:30;margin:4px 0 0;padding:4px;list-style:none;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:8px;background:rgba(30,33,40,.96);backdrop-filter:blur(16px);box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.adr-sug[hidden]{display:none}
+.adr-sug li{padding:10px 12px;border-radius:6px;font:400 var(--fs-small)/1.4 var(--font-body);color:var(--text);cursor:pointer}
+.adr-sug li.is-active{background:rgba(255,255,255,.08)}

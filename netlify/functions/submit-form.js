@@ -118,15 +118,20 @@ const FORMS = {
       const row = {
         ...commonColumns(c, data),
         ulice: str(data.street, 200),
-        mesto: str(data.city, 200),
-        psc: str(data.zip, 10).replace(/\s/g, '').slice(0, 5),
+        mesto: str(data.city, 200) || null,
+        psc: str(data.zip, 10).replace(/\s/g, '').slice(0, 5) || null,
         poznamka: str(data.note, 5000) || null,
-        ...pickColumns(data.sloupce, { ...CALC_COLUMNS, vykon_kwp: 'dec', zaloha_na_byt_mesicne_kc: 'int' }),
+        ...pickColumns(data.sloupce, {
+          ...CALC_COLUMNS, vykon_kwp: 'dec', zaloha_na_byt_mesicne_kc: 'int',
+          varianta: ['FVE', 'FVE + baterie', 'FVE + baterie + nabíjení'],
+          jom: ['s JOM', 'bez JOM'],
+          baterie_kwh: 'dec', nabijeci_stanice: 'int'
+        }),
         vstupy: jsonField(data.vstupy),
         vysledek: jsonField(data.vysledek)
       };
-      if (!row.jmeno || !row.email || !row.ulice || !row.mesto) return { error: 'Vyplňte všechna povinná pole' };
-      if (!/^[0-9]{5}$/.test(row.psc)) return { error: 'PSČ musí mít 5 číslic' };
+      if (!row.jmeno || !row.email || !row.ulice) return { error: 'Vyplňte všechna povinná pole' };
+      if (row.psc && !/^[0-9]{5}$/.test(row.psc)) return { error: 'PSČ musí mít 5 číslic' };
       const consent = withConsent(row, data);
       if (consent.error) return consent;
       return { row };
@@ -140,23 +145,26 @@ const FORMS = {
       const c = common(data);
       const row = {
         ...commonColumns(c, data),
-        organizace: str(data.organization, 200) || null,
+        adresa_budovy: str(data.address, 200),
         ...pickColumns(data.sloupce, {
           pocet_bytu: 'int', verze_vypoctu: 'text',
-          stav_fve: ['mají', 'plánují', 'nemají'],
           vyhodnoceni: ['vysoká', 'střední', 'nízká'],
           distributor: ['ČEZ Distribuce', 'EG.D (E.ON)', 'PREdistribuce'],
-          jistic_v_bytech: ['1×25 A (vaření na plynu)', '3×20 A až 3×25 A (el. vaření)'],
-          stav_smluv: ['každý byt má vlastní smlouvu', 'společná smlouva už existuje', 'nevědí'],
+          elektromer_bytu: ['jednofázový', 'třífázový'],
+          jistic_bytu: ['1×16 A', '1×20 A', '1×25 A', '3×20 A', '3×25 A', '3×32 A'],
+          elektromer_spolecne: ['jednofázový', 'třífázový'],
+          jistic_spolecne: ['1×16 A', '1×20 A', '1×25 A', '3×16 A', '3×20 A', '3×25 A', '3×32 A', '3×40 A', '3×50 A', '3×63 A', '3×80 A', '3×100 A'],
+          vyjimky_bytu: 'text', spotreba_typ: 'text', spotreba_na_byt_kwh: 'int',
           hlavni_jistic_a: 'int',
           uspora_rocne_od_kc: 'int', uspora_rocne_do_kc: 'int',
           uspora_mesicne_od_kc: 'int', uspora_mesicne_do_kc: 'int',
           uspora_na_byt_mesicne_od_kc: 'int', uspora_na_byt_mesicne_do_kc: 'int',
-          naklady_dnes_kc: 'int', naklady_po_jom_kc: 'int', cista_uspora_kc: 'int', prinos_fve_kc: 'int', rozpeti_procent: 'int'
+          naklady_dnes_kc: 'int', naklady_po_jom_kc: 'int', cista_uspora_kc: 'int', rozpeti_procent: 'int'
         }),
         vysledek: jsonField(data.vysledek)
       };
       if (!row.jmeno || !row.email) return { error: 'Vyplňte jméno a e-mail' };
+      if (!row.adresa_budovy) return { error: 'Vyplňte adresu budovy' };
       const consent = withConsent(row, data);
       if (consent.error) return consent;
       return { row };

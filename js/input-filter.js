@@ -118,7 +118,7 @@
   function msgEl(el, kind) {
     var id = (el.id || 'pole') + '-' + kind, p = document.getElementById(id);
     if (!p) {
-      var host = el.closest('label, .kalk-field, .jom-quiz__field, .fve-calc__field, .fve-form__field') || el.parentNode;
+      var host = el.closest('label, .kalk-field, .jom-quiz__field, .fve-calc__field, .fvc-f, .fvc-tile, .fve-form__field') || el.parentNode;
       p = document.createElement('p');
       p.id = id; p.hidden = true;
       p.className = 'form-error';
