@@ -2420,5 +2420,8 @@ html body select:not([multiple]){
 /* Našeptávač adres */
 .adr-sug{position:absolute;left:0;right:0;top:100%;z-index:30;margin:4px 0 0;padding:4px;list-style:none;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:8px;background:rgba(30,33,40,.96);backdrop-filter:blur(16px);box-shadow:0 12px 32px rgba(0,0,0,.4)}
 .adr-sug[hidden]{display:none}
-.adr-sug li{padding:10px 12px;border-radius:6px;font:400 var(--fs-small)/1.4 var(--font-body);color:var(--text);cursor:pointer}
+.adr-sug li{padding:10px 12px;border-radius:6px;font:400 var(--fs-small)/1.4 var(--font-body);color:var(--text-white);cursor:pointer}
 .adr-sug li.is-active{background:rgba(255,255,255,.08)}
+.adr-sug .adr-sug__by{display:flex;justify-content:flex-end;margin-top:4px;padding:8px 8px 4px;border-top:1px solid var(--border);cursor:default;font:400 12px/1 var(--font-body);color:var(--text-dim)}
+.adr-sug__by a{display:inline-flex;align-items:center;gap:6px;color:var(--text-dim);text-decoration:none}
+.adr-sug__by img{display:block;height:22px;width:auto}

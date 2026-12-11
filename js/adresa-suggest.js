@@ -19,11 +19,11 @@
     if (getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
     wrap.appendChild(list);
 
-    var timer, ctrl, active = -1, items = [], cache = {};
+    var timer, ctrl, active = -1, items = [];
 
     function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); active = -1; }
     function mark(i) {
-      var lis = list.children;
+      var lis = list.querySelectorAll('[role=option]');
       for (var k = 0; k < lis.length; k++) lis[k].classList.toggle('is-active', k === i);
       active = i;
     }
@@ -45,19 +45,23 @@
         li.addEventListener('mousemove', function () { mark(i); });
         list.appendChild(li);
       });
+      var by = document.createElement('li');
+      by.className = 'adr-sug__by';
+      by.setAttribute('role', 'presentation');
+      by.innerHTML = '<a href="https://mapy.com/" target="_blank" rel="noopener">Hledají <img src="https://api.mapy.com/img/api/logo_green.svg" alt="Mapy.com" height="22"></a>';
+      by.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      list.appendChild(by);
       list.hidden = false;
       input.setAttribute('aria-expanded', 'true');
       active = -1;
     }
     function fetchSug(q) {
-      if (cache[q]) { render(cache[q]); return; }
       if (ctrl) ctrl.abort();
       ctrl = new AbortController();
       fetch(URL + encodeURIComponent(q), { signal: ctrl.signal })
         .then(function (r) { return r.ok ? r.json() : { items: [] }; })
         .then(function (d) {
-          cache[q] = d.items || [];
-          if (input.value.trim() === q) render(cache[q]);
+          if (input.value.trim() === q) render(d.items || []);
         })
         .catch(function () {});
     }

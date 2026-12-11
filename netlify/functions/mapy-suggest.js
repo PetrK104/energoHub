@@ -1,13 +1,37 @@
 // Našeptávač adres (Mapy.cz). Klíč zůstává na serveru v proměnné MAPY_API_KEY, prohlížeč ho nikdy nevidí.
+// Výsledky se nesmějí cachovat (podmínky Mapy.com, čl. 4.6.2), proto no-store.
 // Když klíč chybí nebo služba selže, vrací prázdný seznam, formulář pak funguje jako obyčejné pole.
 const json = (items, status = 200) => ({
   statusCode: status,
-  headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' },
+  headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   body: JSON.stringify({ items }),
 });
 
+// Ochrana proti zneužití klíče (čl. 4.2 podmínek Mapy.com): volat smí jen náš web a jedna IP má limit dotazů.
+// Počítadlo je v paměti jedné instance funkce, takže jde o základní zábranu, ne o přesný limit.
+const hits = new Map();
+const LIMIT = 40, WINDOW_MS = 60 * 1000;
+function limited(ip) {
+  const now = Date.now();
+  const rec = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+  rec.push(now);
+  hits.set(ip, rec);
+  if (hits.size > 5000) for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > WINDOW_MS) hits.delete(k);
+  return rec.length > LIMIT;
+}
+function fromOurSite(h) {
+  const src = h.origin || h.referer || '';
+  let host;
+  try { host = new URL(src).host; } catch (e) { return false; }
+  const own = String(h['x-forwarded-host'] || h.host || '').toLowerCase();
+  return host.toLowerCase() === own || /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'GET') return json([], 405);
+  const h = event.headers || {};
+  if (!fromOurSite(h)) return json([], 403);
+  if (limited(h['x-nf-client-connection-ip'] || h['client-ip'] || 'unknown')) return json([], 429);
   const key = process.env.MAPY_API_KEY;
   const q = String((event.queryStringParameters || {}).q || '').trim().slice(0, 150);
   if (!key || q.length < 3) return json([]);
