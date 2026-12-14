@@ -68,11 +68,15 @@ if (existsSync(extraFile)) {
 }
 
 const list = [...names].sort().join(',');
-const FONTS_URL =
+// Textové fonty: display=swap (text je čitelný hned). Ikonový font: display=block, protože ikony jsou
+// ligatury (text typu "arrow_forward") a při swap by se do načtení fontu zobrazoval jejich název.
+const TEXT_FONTS_URL =
   'https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800' +
-  '&family=Inter:wght@400;500;600;700' +
-  '&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0' +
-  `&icon_names=${list}&display=swap`;
+  '&family=Inter:wght@400;500;600;700&display=swap';
+const ICON_FONT_URL =
+  'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0' +
+  `&icon_names=${list}&display=block`;
+const FONT_LINKS = `<link href="${TEXT_FONTS_URL}" rel="stylesheet">\n<link href="${ICON_FONT_URL}" rel="stylesheet">`;
 
 // Starý samostatný odkaz na ikony (odstraní se) a odkaz na Figtree + Inter (nahradí se jedním společným)
 const iconLinkRe = /[ \t]*<link(?![^>]*Figtree)[^>]*Material\+Symbols[^>]*>\s*?\n?/g;
@@ -83,7 +87,7 @@ for (const f of htmlFiles) {
   const html = readFileSync(f, 'utf8');
   let out = html.replace(iconLinkRe, '');
   if (!fontsLinkRe.test(out)) { warnings.push(`${f.replace(ROOT, '')}: nenalezen odkaz na Figtree/Inter`); continue; }
-  out = out.replace(fontsLinkRe, `<link href="${FONTS_URL}" rel="stylesheet">`);
+  out = out.replace(fontsLinkRe, FONT_LINKS);
   if (out !== html) { writeFileSync(f, out); changed++; }
 }
 
