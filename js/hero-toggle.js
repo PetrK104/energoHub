@@ -84,7 +84,7 @@
     var poster = document.getElementById('hero3dPoster');
     if (!poster || poster.classList.contains('is-loaded')) return;
     poster.classList.add('is-loaded');
-    setTimeout(function () { poster.remove(); }, 600);
+    setTimeout(function () { poster.remove(); }, 350);
   }
 
   // Scéna sama pošle "hero3d:ready" po zkompilování shaderů a zahřátí snímků

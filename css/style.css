@@ -2048,7 +2048,7 @@ a.guide-steps__item:hover .guide-steps__label {
   inset:0;
   z-index:1;
   pointer-events:none;
-  transition:opacity .6s ease;
+  transition:opacity .3s ease;
   background:radial-gradient(ellipse 65% 85% at 72% 50%,rgba(55,95,175,.2) 0%,rgba(35,65,135,.08) 45%,transparent 68%),radial-gradient(ellipse 38% 52% at 60% 22%,rgba(70,110,195,.1) 0%,transparent 55%),var(--bg-alt)
 }
 
