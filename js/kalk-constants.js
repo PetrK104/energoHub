@@ -132,7 +132,7 @@ var KALK = {
 
 // Rozsah počtu bytů: stejný ve všech nástrojích (mini kalkulačka má kratší posuvník)
 KALK.BYTY_MIN = 4;   // minimální počet bytů ve všech kalkulačkách a dotaznících (pravidlo NZÚ je 2 byty, viz NZU.MIN_BYTY)
-KALK.BYTY_MAX = 300;
+KALK.BYTY_MAX = 120;
 KALK.BYTY_MINI_MAX = 120;
 
 // Dotazník JOM verze B: model FVE (odhad zadaný majitelem webu, neověřeno).
@@ -295,7 +295,7 @@ KALK.tcInvestice = function (byty) {
 
 // Verze výpočtu a snímek předpokladů. Ukládá se spolu s poptávkou (Supabase), aby šlo zpětně poznat,
 // z jakých cen a konstant byl výsledek spočítaný. Při změně cen nebo vzorců zvyšte KALK.VERZE.
-KALK.VERZE = '2026-12-10b';
+KALK.VERZE = '2026-12-15';
 KALK.predpoklady = function () {
   var ceny = (typeof KALK_CENY !== 'undefined') ? KALK_CENY : null;
   return {

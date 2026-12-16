@@ -112,7 +112,12 @@ var KALK_ENGINE = (function () {
     // Úspora JOM = čistá roční bilance jako v dotazníku JOM (distribuční území a připojení bytů; když je uživatel
     // nezná, počítá se průměrem). Bez ověřených cen se použije pevná úspora na byt.
     var PRIP = { '1x25': 'plyn', '3x20': 'el' };
-    var jomBil        = jomBilance({ byty: byty, zona: inp.jomZona || '', vareni: PRIP[inp.jomPripojeni] || '', fve: 'none' });
+    // Hlavní kalkulačka: skupiny bytů (elektroměr a jistič, výjimky) a společné prostory jako v dotazníku JOM; bez nich průměr
+    var jomO = { byty: byty, zona: inp.jomZona || '', fve: 'none' };
+    if (inp.jomSkupiny && inp.jomSkupiny.length) { jomO.skupiny = inp.jomSkupiny; jomO.topeni = !!inp.jomTopeni; }
+    else jomO.vareni = PRIP[inp.jomPripojeni] || '';
+    if (inp.jomSpolecne) jomO.spolecne = inp.jomSpolecne;
+    var jomBil        = jomBilance(jomO);
     var uspora_jom    = jomBil ? jomBil.cista : byty * KALK.JOM_NA_BYT;
     var naklady_bez   = regulovane(byty, spotreba);
     var naklady_s_jom = naklady_bez - uspora_jom;
@@ -312,6 +317,13 @@ var KALK_ENGINE = (function () {
       inputs.windows = { state: inp.zatStav || 'stara', area_m2_per_apartment: r.plocha_byt };
     }
     if (sel.jom) inputs.connection = { distributor: extra.jomDistributor || null, apartment_connection: extra.jomPripojeni || null };
+    if (extra.jomSkupiny && extra.jomSkupiny.length && inputs.connection) {
+      inputs.connection.groups = extra.jomSkupiny.map(function (g) { return { phases: g.faze, breaker_a: g.a, apartments: g.pocet }; });
+    }
+    if (extra.jomSpolecne && inputs.connection) inputs.connection.common_area = { phases: extra.jomSpolecne.faze, breaker_a: extra.jomSpolecne.a };
+    if (extra.strechaM2 > 0) inputs.roof_area_m2 = _kc(extra.strechaM2);
+    if (extra.spotrebaNaByt > 0) inputs.consumption_per_apartment_kwh = _kc(extra.spotrebaNaByt);
+    if (extra.spotrebaTyp) inputs.consumption_type = extra.spotrebaTyp;
     if (typeof KALK !== 'undefined' && KALK.predpoklady) inputs.assumptions = KALK.predpoklady();
 
     function krok(rw) { return rw ? { investment_czk: _rk(rw.inv), saving_year_czk: _rk(rw.us), payback_years: _rl(rw.nav) } : null; }
@@ -378,8 +390,9 @@ var KALK_ENGINE = (function () {
     }
     var L = [];
     L.push('Vstupy: ' + inp.byty + ' bytů, roční spotřeba ' +
-      (_cz(Math.round(inp.spotreba / 1000)) + ' MWh (' + (extra.zaloha > 0 ? 'ze zálohy ' + _cz(extra.zaloha) + ' Kč/měs. na byt' : 'odhad z počtu bytů') + (extra.spolecneKwh > 0 ? ' a společné spotřeby, ' + (extra.vytah ? 'dům má výtah nebo společnou kotelnu' : 'bez výtahu a společné kotelny') : '') + ')') +
+      (_cz(Math.round(inp.spotreba / 1000)) + ' MWh (' + (extra.zaloha > 0 ? 'ze zálohy ' + _cz(extra.zaloha) + ' Kč/měs. na byt' : extra.spotrebaNaByt > 0 ? _cz(extra.spotrebaNaByt) + ' kWh na byt' : 'odhad z počtu bytů') + (extra.spolecneKwh > 0 ? ' a společné spotřeby, ' + (extra.vytah ? 'dům má výtah nebo společnou kotelnu' : extra.vytah == null ? 'výtah a kotelna neuvedeny, počítáno bez nich' : 'bez výtahu a společné kotelny') : '') + ')') +
       (KALK.orientVeta(extra.orientKlic) ? ', ' + KALK.orientVeta(extra.orientKlic) + (extra.orientTouched ? '' : ' (nezměněno)') : '') +
+      (extra.strechaM2 > 0 ? ', plocha střechy ' + _cz(extra.strechaM2) + ' m²' : '') +
       (inp.cenaEl ? ', cena elektřiny ' + _cz(inp.cenaEl, 2) + ' Kč/kWh' : '') + '.');
     L.push('Vybrané kroky: ' + kroky.map(function (k) { return KROKY[k]; }).join(' + ') + '.');
     if (sel.tc || sel.zatepleni) {
@@ -388,9 +401,14 @@ var KALK_ENGINE = (function () {
     }
     if (sel.zatepleni) L.push('Stav oken a dveří: ' + (STAV[inp.zatStav] || STAV.stara) + ', plocha ' + _cz(r.plocha_byt, 1) + ' m² na byt.');
     if (rows.jom) L.push('JOM: ' + krokTxt(rows.jom) + '.');
-    if (sel.jom && (extra.jomDistributor || extra.jomPripojeni)) {
+    if (sel.jom && (extra.jomDistributor || extra.jomPripojeni || (extra.jomSkupiny && extra.jomSkupiny.length))) {
       var DISTR = { cez: 'ČEZ Distribuce', egd: 'EG.D (E.ON)', pre: 'PREdistribuce' }, PRIP = { '1x25': '1×25 A', '3x20': '3×20 A' };
-      L.push('Upřesnění k JOM: distribuční území ' + (DISTR[extra.jomDistributor] || 'neuvedeno') + ', připojení bytů ' + (PRIP[extra.jomPripojeni] || 'různé / neuvedeno') + '.');
+      var kombi = function (g) { return (g.faze === 1 ? 'jednofázový ' : 'třífázový ') + g.faze + '×' + g.a + ' A'; };
+      var sk = extra.jomSkupiny && extra.jomSkupiny.length
+        ? extra.jomSkupiny.map(function (g) { return (extra.jomSkupiny.length > 1 ? g.pocet + '× ' : '') + kombi(g); }).join(', ')
+        : (PRIP[extra.jomPripojeni] || 'různé / neuvedeno');
+      L.push('Upřesnění k JOM: distribuční území ' + (DISTR[extra.jomDistributor] || 'neuvedeno') + ', elektroměr v bytech ' + sk +
+        (extra.jomSpolecne ? ', společné prostory ' + kombi(extra.jomSpolecne) : '') + '.');
     }
     if (rows.fve) {
       L.push('FVE' + (rows.fve.name.indexOf('JOM') > -1 ? ' včetně JOM' : '') + ': ' + _cz(r.vykon, 1) + ' kWp' +

@@ -10,6 +10,8 @@
     tcNakladyRucne: 0,
     jomDistributor: '',
     jomPripojeni: '',
+    jomSkupiny: null, jomSpolecne: null, jomTopeni: false,
+    spotrebaNaByt: 0, spotrebaVlastni: false, strechaM2: 0,
     zatStav: 'stara',
     zatPlocha: 0,
     period: 'rok',
@@ -23,7 +25,8 @@
     return parseFloat(t);
   }
   var cenaInit = document.getElementById('fveCenaEl');
-  if (cenaInit) cenaInit.value = String(KALK.FVE_CENA_EL).replace('.', ',');
+  function fmtDec(n) { var r = Math.round(n * 100) / 100; return (r % 1 === 0 ? r.toFixed(1) : String(r)).replace('.', ','); }
+  if (cenaInit) cenaInit.value = fmtDec(KALK.FVE_CENA_EL);
   var results = {};
 
   var STEP_META = {
@@ -109,17 +112,82 @@
   (function () {
     var sel = document.getElementById('fveOrientace');
     if (!sel) return;
+    var nev = document.createElement('option');
+    nev.value = ''; nev.textContent = 'Nevím';
+    sel.appendChild(nev);
     KALK.ORIENT_VOLBY.forEach(function (v) {
       var k = v[0];
       var o = document.createElement('option');
       o.value = k; o.textContent = k === 'J' ? 'Jih – nejlepší výnos' : v[1];
       sel.appendChild(o);
     });
-    sel.value = 'J';
-    sel.addEventListener('change', function () { state.orientTouched = true; });
+    sel.value = '';
+    sel.addEventListener('change', function () { state.orientTouched = sel.value !== ''; });
   })();
 
+  // ── Vstupy shodné s dotazníkem JOM (js/jom-quiz.js): nabídka jističů, kombinace pro výjimky, spotřeba na byt ──
+  var BREAKERS = { '1': [16, 20, 25], '3': [20, 25, 32] };
+  var BREAKERS_COMMON = { '1': [16, 20, 25], '3': [16, 20, 25, 32, 40, 50, 63, 80, 100] };
+  var COMBOS = [
+    { k: '1-16', faze: 1, a: 16 }, { k: '1-20', faze: 1, a: 20 }, { k: '1-25', faze: 1, a: 25 },
+    { k: '3-20', faze: 3, a: 20 }, { k: '3-25', faze: 3, a: 25 }, { k: '3-32', faze: 3, a: 32 }
+  ];
+  var MAX_EXC = 4;
+  // Spotřeba na byt (kWh ročně), stejné hodnoty jako v dotazníku JOM: bez topení 2 000 kWh, s elektrickým topením 6 000 kWh
+  var USE_KWH = { bez: 2000, topeni: 6000 };
+  function $id(id) { return document.getElementById(id); }
+  function comboLabel(g) { return (g.faze === 1 ? 'Jednofázový, ' : 'Třífázový, ') + g.faze + '×' + g.a + ' A'; }
+  function readExceptions() {
+    var out = [];
+    var box = $id('quizExcRows');
+    if (!box) return out;
+    box.querySelectorAll('.jom-quiz__exc-row').forEach(function (row) {
+      var c = COMBOS.filter(function (x) { return x.k === row.querySelector('select').value; })[0];
+      out.push({ faze: c.faze, a: c.a, pocet: parseInt(row.querySelector('input').value, 10) || 0 });
+    });
+    return out;
+  }
+  function numOf(id) {
+    var el = $id(id);
+    return el ? (Math.round((window.EH && EH.numIn ? EH.numIn(el) : parseNum(el.value))) || 0) : 0;
+  }
+
   function readDetailInputs() {
+    // Základní údaje
+    var bEl = $id('quizApts');
+    var bv = parseInt(bEl && bEl.value, 10);
+    if (bv >= KALK.BYTY_MIN && bv <= KALK.BYTY_MAX) state.byty = bv;
+    var dEl = $id('quizDistributor');
+    if (dEl) state.jomDistributor = dEl.value;
+    var use = $id('quizUse'), useCustom = $id('quizUseCustom');
+    state.spotrebaVlastni = !!(use && use.value === 'vlastni');
+    var kwh = 0;
+    if (use && use.value === 'vlastni') { kwh = parseInt(useCustom && useCustom.value, 10) || 0; if (kwh < 500 || kwh > 30000) kwh = 0; }
+    else if (use && USE_KWH[use.value]) kwh = USE_KWH[use.value];
+    state.spotrebaNaByt = kwh;
+    state.jomTopeni = !!(use && use.value === 'topeni');
+    // Elektroměr a jistič v bytech + výjimky → skupiny bytů; bez zadání se počítá průměr
+    var faze = parseInt(($id('quizPhase') || {}).value, 10) || 0, a = parseInt(($id('quizBreaker') || {}).value, 10) || 0;
+    state.jomSkupiny = null;
+    if (faze && a && state.byty) {
+      var exc = readExceptions(), inExc = exc.reduce(function (sum, g) { return sum + g.pocet; }, 0), sk = [];
+      if (inExc > state.byty) exc = [];
+      inExc = exc.reduce(function (sum, g) { return sum + g.pocet; }, 0);
+      if (state.byty - inExc > 0) sk.push({ faze: faze, a: a, pocet: state.byty - inExc });
+      exc.forEach(function (g) { if (g.pocet > 0) sk.push(g); });
+      if (sk.length) state.jomSkupiny = sk;
+    }
+    var cf = parseInt(($id('quizCPhase') || {}).value, 10) || 0, ca = parseInt(($id('quizCBreaker') || {}).value, 10) || 0;
+    state.jomSpolecne = (cf && ca) ? { faze: cf, a: ca } : null;
+    var vy = document.querySelector('input[name="kalkVytah"]:checked');
+    state.vytah = vy ? vy.value === 'ano' : null;
+    // Upřesnění FVE
+    var zal = numOf('kalkZaloha');
+    state.zaloha = (zal >= 300 && zal <= 10000) ? zal : 0;
+    var str = numOf('fveStrecha');
+    state.strechaM2 = (str >= 20 && str <= 20000) ? str : 0;
+
+
     var orient  = document.getElementById('fveOrientace');
     var cenaEl  = document.getElementById('fveCenaEl');
     var tcRuc   = document.getElementById('tcNakladyInput');
@@ -128,9 +196,6 @@
 
     if (orient)  { state.fveOrientace = KALK.ORIENT[orient.value] || 1.0; state.fveOrientaceKlic = KALK.ORIENT[orient.value] ? orient.value : 'J'; }
     if (cenaEl)  state.fveCenaEl      = (window.EH && EH.numIn ? EH.numIn(cenaEl) : parseNum(cenaEl.value)) || KALK.FVE_CENA_EL;
-    var jDist = document.getElementById('jomDistributor'), jPrip = document.getElementById('jomPripojeni');
-    if (jDist) state.jomDistributor = jDist.value;
-    if (jPrip) state.jomPripojeni = jPrip.value;
     if (tcRuc) state.tcNakladyRucne = Math.round(parseNum(tcRuc.value)) || 0;
     if (zatStav) state.zatStav        = zatStav.value || 'stara';
     if (tcDum)   state.domZateplen    = tcDum.value !== 'ne';
@@ -197,11 +262,30 @@
 
   // ── Calculations ─────────────────────────────────────────
   var lastInp = null;
+  // Roční spotřeba domu: záloha má přednost, jinak spotřeba na byt ze základních údajů, jinak odhad z počtu bytů; k tomu společná spotřeba
+  function computeConsumption() {
+    var byty = state.byty;
+    var spolecne = KALK.spolecnaSpotreba(byty, state.vytah === true);
+    var bytyKwh;
+    if (state.zaloha > 0) { bytyKwh = KALK.spotrebaZeZalohy(byty, state.zaloha); state.spotrebaOdhad = false; }
+    else if (state.spotrebaNaByt > 0) { bytyKwh = byty * state.spotrebaNaByt; state.spotrebaOdhad = false; }
+    else { bytyKwh = byty * KALK.SPOTREBA_NA_BYT; state.spotrebaOdhad = true; }
+    state.spolecneKwh = spolecne;
+    state.spotreba = bytyKwh + spolecne;
+  }
+  function jomOptions(byty) {
+    var o = { byty: byty, zona: state.jomDistributor, fve: 'none' };
+    if (state.jomSkupiny) { o.skupiny = state.jomSkupiny; o.topeni = state.jomTopeni; }
+    if (state.jomSpolecne) o.spolecne = state.jomSpolecne;
+    return o;
+  }
   function calculate() {
-    // Jedno pravidlo rozpětí: neznámé vstupy = odhadnutá spotřeba a nezměněná orientace střechy
-    RP = KALK.rozpeti([state.zaloha > 0 ? 'zaloha' : 'spotreba', state.orientTouched ? '' : 'orientace']);
+    if (state.byty > 0) computeConsumption();
+    // Jedno pravidlo rozpětí: neznámé vstupy = odhadnutá spotřeba, nezměněná orientace střechy, neuvedený výtah
+    var znamaSpotreba = state.zaloha > 0 || state.spotrebaVlastni;
+    RP = KALK.rozpeti([znamaSpotreba ? 'zaloha' : 'spotreba', state.orientTouched ? '' : 'orientace', state.vytah == null && !state.jomSpolecne ? 'spolecne' : '']);
     state.rozpeti = RP;
-    state.rozpetiJom = KALK.rozpeti([state.jomDistributor ? '' : 'distributor', state.jomPripojeni ? '' : 'pripojeni']);
+    state.rozpetiJom = KALK.rozpeti([state.jomDistributor ? '' : 'distributor', state.jomSkupiny ? '' : 'pripojeni']);
     lastInp = {
       rozpeti: RP,
       rozpetiJom: state.rozpetiJom,
@@ -212,6 +296,10 @@
       cenaEl: state.fveCenaEl,
       jomZona: state.jomDistributor,
       jomPripojeni: state.jomPripojeni,
+      jomSkupiny: state.jomSkupiny,
+      jomSpolecne: state.jomSpolecne,
+      jomTopeni: state.jomTopeni,
+      strechaKwp: state.strechaM2 > 0 ? state.strechaM2 * (state.fveOrientaceKlic === 'P' ? KALK.STRECHA_KWP_M2_PLOCHA : KALK.STRECHA_KWP_M2_SIKMA) : 0,
       tcNakladyRucne: state.tcNakladyRucne,
       zatStav: state.zatStav,
       domZateplen: state.domZateplen !== false,
@@ -684,7 +772,7 @@
   // střední úsporu z nákladů, které zbyly po předchozím kroku (stejná čísla jako v rozpisu).
   function stalePlatby(byty) {
     // Stejný model jako úspora JOM: jističe a stálé platby bytů a společný elektroměr domu (distribuční území a připojení, jinak průměr)
-    var jb = KALK_ENGINE.jomBilance({ byty: byty, zona: state.jomDistributor, vareni: ({ '1x25': 'plyn', '3x20': 'el' })[state.jomPripojeni] || '', fve: 'none' });
+    var jb = KALK_ENGINE.jomBilance(jomOptions(byty));
     if (jb) return jb.dnes;
     var c = (typeof KALK_CENY !== 'undefined') ? KALK_CENY : null;
     var t = c && c.distribuce && c.distribuce.cez && c.distribuce.cez.D02d;
@@ -755,7 +843,7 @@
     announce(document.querySelector('.kalk-panel:not([hidden])'));
   }
   // Pole se stejným významem ve dvou krocích se drží shodná
-[['tcNakladyInput', 'zatNakladyInput'], ['fveCenaEl', 'tcCenaEl']].forEach(function (pair) {
+[['tcNakladyInput', 'zatNakladyInput']].forEach(function (pair) {
   var a = document.getElementById(pair[0]), b = document.getElementById(pair[1]);
   if (!a || !b) return;
   a.addEventListener('input', function () { b.value = a.value; });
@@ -778,21 +866,21 @@ document.querySelectorAll('.kalk-input-wrap').forEach(function (wrap) {
 });
 // Po opuštění pole se číslo přeformátuje (700 000, 6,5); spárované pole se přepíše stejnou hodnotou
 (function () {
-  var cfg = { tcNakladyInput: 'int', zatNakladyInput: 'int', kalkZaloha: 'int', fveCenaEl: 'dec', tcCenaEl: 'dec', zatPlochaInput: 'dec' };
-  var partner = { tcNakladyInput: 'zatNakladyInput', zatNakladyInput: 'tcNakladyInput', fveCenaEl: 'tcCenaEl', tcCenaEl: 'fveCenaEl' };
+  var cfg = { tcNakladyInput: 'int', zatNakladyInput: 'int', kalkZaloha: 'int', fveStrecha: 'int', fveCenaEl: 'dec', zatPlochaInput: 'dec' };
+  var partner = { tcNakladyInput: 'zatNakladyInput', zatNakladyInput: 'tcNakladyInput', };
   Object.keys(cfg).forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('blur', function () {
       var n = parseNum(el.value);
       if (!isFinite(n) || el.value.trim() === '') return;
-      el.value = cfg[id] === 'int' ? nf(Math.round(n)) : String(Math.round(n * 100) / 100).replace('.', ',');
+      el.value = cfg[id] === 'int' ? nf(Math.round(n)) : (id === 'fveCenaEl' ? fmtDec(n) : String(Math.round(n * 100) / 100).replace('.', ','));
       var pe = partner[id] && document.getElementById(partner[id]);
       if (pe) pe.value = el.value;
     });
   });
 })();
-['fveOrientace', 'jomDistributor', 'jomPripojeni', 'fveCenaEl', 'tcCenaEl', 'tcNakladyInput', 'zatNakladyInput', 'zatStav', 'tcDum', 'zatPlochaInput'].forEach(function (id) {
+['fveOrientace', 'kalkZaloha', 'fveStrecha', 'quizCPhase', 'quizCBreaker', 'fveCenaEl', 'tcNakladyInput', 'zatNakladyInput', 'zatStav', 'tcDum', 'zatPlochaInput'].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) { el.addEventListener('input', recalcCurrent); el.addEventListener('change', recalcCurrent); }
   });
@@ -889,8 +977,8 @@ document.querySelectorAll('.kalk-input-wrap').forEach(function (wrap) {
     try { sessionStorage.removeItem('eh_prefill'); } catch (err) {}
     var p = KALK.nactiParametry(qs);
     if (!p) return;
-    var bytyEl = document.getElementById('kalkByty'), spotEl = document.getElementById('kalkZaloha'), sel = document.getElementById('fveOrientace');
-    if (p.byty && bytyEl) bytyEl.value = p.byty;
+    var bytyEl = document.getElementById('quizApts'), spotEl = document.getElementById('kalkZaloha'), sel = document.getElementById('fveOrientace');
+    if (p.byty && bytyEl) { bytyEl.value = p.byty; bytyEl.dispatchEvent(new Event('input', { bubbles: true })); }
     if (p.zaloha && spotEl) spotEl.value = nf(p.zaloha);
     if (p.orientace && sel) { sel.value = KALK.orientVolba(p.orientace); state.orientTouched = true; }
     p.reseni.forEach(function (key) {
@@ -933,7 +1021,7 @@ document.querySelectorAll('.kalk-input-wrap').forEach(function (wrap) {
   }
   // Nápověda v polích nákladů na teplo: orientační částka podle počtu bytů (nepočítá se s ní)
   function updateNakladyHint() {
-    var byty = parseInt((document.getElementById('kalkByty') || {}).value, 10);
+    var byty = parseInt((document.getElementById('quizApts') || {}).value, 10);
     var ok = byty >= KALK.BYTY_MIN && byty <= KALK.BYTY_MAX;
     var txt = 'např. ' + (ok ? Math.round(byty * KALK.TEPLO_NAKLADY_NAPOVEDA_NA_BYT / 10000) * 10000 : 700000).toLocaleString('cs-CZ').replace(/\s/g, '\u00a0');
     ['tcNakladyInput', 'zatNakladyInput'].forEach(function (id) {
@@ -941,62 +1029,161 @@ document.querySelectorAll('.kalk-input-wrap').forEach(function (wrap) {
       if (el) el.setAttribute('placeholder', txt);
     });
   }
-  var bytyHintEl = document.getElementById('kalkByty');
+  var bytyHintEl = document.getElementById('quizApts');
   if (bytyHintEl) { bytyHintEl.addEventListener('input', updateNakladyHint); updateNakladyHint(); }
-  ['kalkByty', 'kalkZaloha'].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) el.addEventListener('input', function () { setFieldError(id, id + 'Err', ''); });
+  [['quizApts', 'input'], ['quizDistributor', 'change'], ['quizUseCustom', 'input'], ['quizUse', 'change'], ['quizPhase', 'change'], ['quizBreaker', 'change'], ['quizCPhase', 'change'], ['quizCBreaker', 'change']].forEach(function (x) {
+    var el = document.getElementById(x[0]);
+    if (el) el.addEventListener(x[1], function () { setFieldError(x[0], x[0] + 'Err', ''); });
   });
-  Array.prototype.forEach.call(document.querySelectorAll('input[name="kalkVytah"]'), function (r) {
-    r.addEventListener('change', function () {
-      var err = document.getElementById('kalkVytahErr');
-      if (err) { err.textContent = ''; err.hidden = true; }
+
+  // ── Elektroměr a jistič, výjimky, spotřeba: stejné chování jako v dotazníku JOM ──
+  function fillBreakers(phaseId, breakerId, map) {
+    var f = $id(phaseId).value, sel = $id(breakerId);
+    sel.innerHTML = '';
+    var ph = document.createElement('option');
+    ph.value = ''; ph.disabled = true; ph.selected = true;
+    ph.textContent = f ? 'Vyberte jistič' : 'Vyberte elektroměr';
+    sel.appendChild(ph);
+    (map[f] || []).forEach(function (a) {
+      var op = document.createElement('option');
+      op.value = String(a); op.textContent = f + '×' + a + ' A';
+      sel.appendChild(op);
     });
-  });
+    sel.disabled = !f;
+    recalcCurrent();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="kalkVytah"]'), function (r) { r.addEventListener('change', recalcCurrent); });
+  if ($id('quizPhase')) {
+    $id('quizPhase').addEventListener('change', function () { fillBreakers('quizPhase', 'quizBreaker', BREAKERS); });
+    $id('quizCPhase').addEventListener('change', function () { fillBreakers('quizCPhase', 'quizCBreaker', BREAKERS_COMMON); });
+    fillBreakers('quizPhase', 'quizBreaker', BREAKERS);
+    fillBreakers('quizCPhase', 'quizCBreaker', BREAKERS_COMMON);
+  }
+  function bytyValue() { var v = parseInt(($id('quizApts') || {}).value, 10); return v >= KALK.BYTY_MIN && v <= KALK.BYTY_MAX ? v : 0; }
+  function updateExcButton() {
+    var rows = $id('quizExcRows').children.length, btn = $id('quizExcAdd');
+    btn.disabled = !bytyValue() || rows >= MAX_EXC;
+    btn.hidden = rows >= MAX_EXC;
+    $id('quizExcAddText').textContent = rows ? 'Přidat další skupinu bytů' : 'Některé byty mají jiný elektroměr nebo jistič';
+  }
+  function addExcRow() {
+    var row = document.createElement('div');
+    row.className = 'jom-quiz__exc-row';
+    var sel = document.createElement('select');
+    sel.className = 'jom-quiz__select';
+    sel.setAttribute('aria-label', 'Elektroměr a jistič skupiny bytů');
+    COMBOS.forEach(function (c) { var op = document.createElement('option'); op.value = c.k; op.textContent = comboLabel(c); sel.appendChild(op); });
+    var num = document.createElement('input');
+    num.type = 'number'; num.className = 'jom-quiz__input'; num.min = '1'; num.placeholder = 'Počet bytů';
+    num.setAttribute('inputmode', 'numeric'); num.setAttribute('data-input', 'int'); num.setAttribute('aria-label', 'Počet bytů ve skupině');
+    var del = document.createElement('button');
+    del.type = 'button'; del.className = 'jom-quiz__exc-del'; del.setAttribute('aria-label', 'Odebrat skupinu bytů');
+    del.innerHTML = '<span class="ms-icon" aria-hidden="true">close</span>';
+    del.addEventListener('click', function () { row.remove(); $id('quizExcErr').hidden = true; updateExcButton(); $id('quizExcAdd').focus(); recalcCurrent(); });
+    [sel, num].forEach(function (el) { el.addEventListener('input', function () { $id('quizExcErr').hidden = true; recalcCurrent(); }); });
+    row.appendChild(sel); row.appendChild(num); row.appendChild(del);
+    $id('quizExcRows').appendChild(row);
+    updateExcButton();
+    num.focus();
+  }
+  if ($id('quizExcAdd')) {
+    $id('quizExcAdd').addEventListener('click', addExcRow);
+    if ($id('quizApts')) $id('quizApts').addEventListener('input', updateExcButton);
+    updateExcButton();
+  }
+  var useSel = $id('quizUse'), useCustomEl = $id('quizUseCustom');
+  if (useSel && useCustomEl) {
+    var syncUse = function () { useCustomEl.hidden = useSel.value !== 'vlastni'; };
+    useSel.addEventListener('change', syncUse); syncUse();
+  }
 
-  // Ověří a uloží základní údaje; při chybě ukáže hlášku a zaostří chybné pole
+  // Ověří základní údaje a upřesnění; při chybě ukáže hlášku a zaostří chybné pole
   function applyBasic() {
-    var bytyEl    = document.getElementById('kalkByty');
-    var zalohaEl  = document.getElementById('kalkZaloha');
-    var vytahEl   = document.querySelector('input[name="kalkVytah"]:checked');
-    var vytahErr  = document.getElementById('kalkVytahErr');
-
-    var byty   = parseInt(bytyEl && bytyEl.value, 10);
-    var zaloha = Math.round(parseNum(zalohaEl && zalohaEl.value));
-
-    setFieldError('kalkByty', 'kalkBytyErr', '');
-    setFieldError('kalkZaloha', 'kalkZalohaErr', '');
-    if (vytahErr) { vytahErr.textContent = ''; vytahErr.hidden = true; }
+    var bytyEl = $id('quizApts');
+    var byty = parseInt(bytyEl && bytyEl.value, 10);
+    ['quizApts', 'quizDistributor', 'quizUseCustom', 'quizUse', 'quizPhase', 'quizBreaker', 'quizCPhase', 'quizCBreaker'].forEach(function (id) { setFieldError(id, id + 'Err', ''); });
     if (!byty || byty < KALK.BYTY_MIN || byty > KALK.BYTY_MAX) {
-      setFieldError('kalkByty', 'kalkBytyErr', byty > KALK.BYTY_MAX
-        ? 'Kalkulačka počítá domy do ' + KALK.BYTY_MAX + ' bytů.'
-        : 'Zadejte počet bytů, nejméně ' + KALK.BYTY_MIN + '.');
+      setFieldError('quizApts', 'quizAptsErr', 'Zadejte počet bytů od ' + KALK.BYTY_MIN + ' do ' + KALK.BYTY_MAX + '.');
       bytyEl && bytyEl.focus(); return false;
     }
-    // Výtah / společná kotelna: povinná volba Ano / Ne
-    if (!vytahEl) {
-      if (vytahErr) { vytahErr.textContent = 'Vyberte, zda dům má výtah nebo společnou kotelnu.'; vytahErr.hidden = false; }
-      var firstRadio = document.querySelector('input[name="kalkVytah"]');
-      if (firstRadio) firstRadio.focus();
-      return false;
+    if (!$id('quizDistributor').value) {
+      setFieldError('quizDistributor', 'quizDistributorErr', 'Vyberte distributora.');
+      $id('quizDistributor').focus(); return false;
     }
-    // Záloha je nepovinná: bez zadání se spotřeba bytů odhadne z počtu bytů
-    if (zalohaEl && zalohaEl.value && (!zaloha || zaloha < 300 || zaloha > 10000)) {
-      setFieldError('kalkZaloha', 'kalkZalohaErr', 'Zadejte měsíční zálohu od 300 do 10 000 Kč, případně pole nechte prázdné.');
-      zalohaEl.focus(); return false;
+    var use = $id('quizUse'), custom = $id('quizUseCustom');
+    if (use.value === 'vlastni') {
+      var kwh = parseInt(custom.value, 10);
+      if (!(kwh >= 500 && kwh <= 30000)) {
+        setFieldError('quizUseCustom', 'quizUseErr', 'Zadejte spotřebu na byt od 500 do 30 000 kWh ročně.');
+        custom.focus(); return false;
+      }
+    }
+    if (!$id('quizPhase').value) {
+      setFieldError('quizPhase', 'quizPhaseErr', 'Vyberte typ elektroměru.');
+      var firstTile = document.querySelector('#quizPhase + .jq-seg .jq-seg__opt'); (firstTile || $id('quizPhase')).focus(); return false;
+    }
+    if (!$id('quizBreaker').value) {
+      setFieldError('quizBreaker', 'quizBreakerErr', 'Vyberte jistič.');
+      $id('quizBreaker').focus(); return false;
+    }
+    var excErr = $id('quizExcErr');
+    var exc = readExceptions(), sum = exc.reduce(function (t, g) { return t + g.pocet; }, 0), excMsg = '';
+    if (exc.some(function (g) { return g.pocet < 1; })) excMsg = 'Doplňte u každé skupiny počet bytů.';
+    else if (sum > byty) excMsg = 'Součet bytů ve výjimkách (' + sum + ') je vyšší než počet bytů v domě (' + byty + ').';
+    if (excErr) { excErr.textContent = excMsg; excErr.hidden = !excMsg; }
+    if (excMsg) {
+      var det = document.querySelector('#kalkPanel1 .kalk-refine'); if (det) det.open = true;
+      $id('quizExcAdd').focus(); return false;
+    }
+    if ($id('quizCPhase').value && !$id('quizCBreaker').value) {
+      setFieldError('quizCBreaker', 'quizCBreakerErr', 'Vyberte jistič.');
+      var det2 = document.querySelector('#kalkPanel1 .kalk-refine'); if (det2) det2.open = true;
+      $id('quizCBreaker').focus(); return false;
+    }
+    var zEl = $id('kalkZaloha');
+    if (zEl && zEl.value) {
+      var zv = Math.round(parseNum(zEl.value));
+      if (!zv || zv < 300 || zv > 10000) {
+        var det3 = document.querySelector('#kalkPanel2 .kalk-refine'); if (det3) det3.open = true;
+        zEl.focus(); return false;
+      }
     }
 
-    state.byty    = byty;
-    state.zaloha  = zaloha || 0;
-    state.vytah   = vytahEl.value === 'ano';
-    state.spotrebaOdhad = !zaloha;
-    var spotrebaByty = zaloha ? KALK.spotrebaZeZalohy(byty, zaloha) : byty * KALK.SPOTREBA_NA_BYT;
-    state.spolecneKwh = KALK.spolecnaSpotreba(byty, state.vytah);
-    state.spotreba = spotrebaByty + state.spolecneKwh;
-
+    state.byty = byty;
+    readDetailInputs();
     calculate();
     return true;
   }
+
+  // Orientace střechy jako dlaždice (stejně jako ve FVE kalkulačce); select zůstává jako zdroj hodnoty. „Nevím“ = orientace beze změny
+  (function () {
+    var sel = $id('fveOrientace'), box = $id('fveOrientTiles');
+    if (!sel || !box) return;
+    var opts = [['', 'Nevím'], ['J', 'J'], ['JV', 'JV / JZ'], ['V', 'V / Z'], ['S', 'S'], ['P', 'Plochá']];
+    function current() { return state.orientTouched ? sel.value : ''; }
+    function paint() {
+      Array.prototype.forEach.call(box.children, function (b) {
+        var on = b.getAttribute('data-v') === current();
+        b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+    }
+    opts.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'jq-seg__opt'; b.setAttribute('role', 'radio'); b.setAttribute('data-v', o[0]); b.textContent = o[1];
+      b.addEventListener('click', function () {
+        sel.value = o[0];
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      box.appendChild(b);
+    });
+    sel.addEventListener('change', paint);
+    paint();
+    // Na mobilu je orientace rozbalovací seznam (select), na počítači dlaždice; skrytý ovládací prvek nemá být v pořadí tabulátoru
+    var mq = window.matchMedia('(max-width:760px)');
+    function syncMq() { if (mq.matches) { sel.removeAttribute('tabindex'); } else { sel.setAttribute('tabindex', '-1'); } }
+    syncMq();
+    if (mq.addEventListener) mq.addEventListener('change', syncMq); else if (mq.addListener) mq.addListener(syncMq);
+  })();
 
   // Start (Spočítat úspory) → první vybraný krok
   var startBtn = document.getElementById('kalkStart');
@@ -1081,6 +1268,11 @@ document.querySelectorAll('.kalk-input-wrap').forEach(function (wrap) {
         orientKlic: state.fveOrientaceKlic,
         jomDistributor: state.jomDistributor,
         jomPripojeni: state.jomPripojeni,
+        jomSkupiny: state.jomSkupiny,
+        jomSpolecne: state.jomSpolecne,
+        spotrebaNaByt: state.zaloha > 0 ? 0 : state.spotrebaNaByt,
+        spotrebaTyp: state.zaloha > 0 ? '' : (state.spotrebaVlastni ? 'vlastni' : state.jomTopeni ? 'topeni' : state.spotrebaNaByt > 0 ? 'bez' : ''),
+        strechaM2: state.strechaM2,
         orientTouched: !!state.orientTouched
       });
       var kontaktPdf = { name: EH.val('kalkJmeno'), email: EH.val('kalkEmail'), phone: EH.val('kalkTel') };
@@ -1109,5 +1301,16 @@ document.querySelectorAll('.kalk-input-wrap').forEach(function (wrap) {
       });
     });
   }
+
+  // Šedý text u výchozí volby „Nevím“, bílý po výběru
+  (function () {
+    var sels = document.querySelectorAll('.kalk-wizard select');
+    function mark(sel) {
+      var o = sel.options[sel.selectedIndex];
+      sel.classList.toggle('is-default', !!o && (sel.value === '' || /^Nevím/.test(o.textContent.trim())));
+    }
+    sels.forEach(function (sel) { mark(sel); sel.addEventListener('change', function () { mark(sel); }); });
+    document.addEventListener('click', function () { setTimeout(function () { sels.forEach(mark); }, 0); });
+  })();
 
 })();

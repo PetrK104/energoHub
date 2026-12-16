@@ -201,3 +201,58 @@
 #kalkPanel0 .kalk-radio input[type=radio]{display:block;position:absolute;opacity:0;width:1px;height:1px;margin:0}
 #kalkPanel0 .kalk-radio:has(input:focus-visible){border-color:var(--lime);box-shadow:0 0 0 2px rgba(183,241,61,.3)}
 #kalkPanel0 .kalk-radio__body strong{font:400 16px/1 var(--font-body);color:var(--text-white)}
+
+/* Základní údaje a upřesnění JOM: pole a skupiny jako v dotazníku JOM (css/jom.css), bez vnějšího rámečku karty */
+#dotaznik .kalk-inputs{background:none;border:0;border-radius:0;overflow:visible;margin:0}
+#dotaznik .kalk-inputs>.jom-quiz__grid--full{padding:0}
+#dotaznik .kalk-inputs .jom-quiz__group{padding:0;border-top:0;margin-top:24px}
+#dotaznik #kalkPanel0 .kalk-inputs{margin-bottom:var(--head-gap-sm)}
+#dotaznik .kalk-inputs--refine{display:flex;flex-direction:column;gap:24px}
+#dotaznik .kalk-inputs--refine .jom-quiz__exc{margin-top:0}
+#dotaznik .kalk-inputs--refine .kalk-field{gap:0}
+#dotaznik .kalk-inputs .kalk-optional{text-transform:none;letter-spacing:0}
+.kalk-refine__field .kalk-hint{text-transform:none;letter-spacing:0;font-weight:400}
+:is(#kalkPanel1,#kalkPanel2) .kalk-refine :is(#jomHbNote,.kalk-hint){margin-top:0;font:400 var(--fs-caption)/var(--lh-caption) var(--font-body)}
+/* Ano / Ne vedle sebe, výška jako ostatní pole */
+#dotaznik .kalk-inputs--refine .kalk-radios{flex-direction:row;gap:12px}
+#dotaznik .kalk-inputs--refine .kalk-radio{flex:1 1 0;min-height:var(--field-h-compact);box-sizing:border-box;padding:0 16px;background:var(--surface-1);border-color:var(--border-strong)}
+#dotaznik .kalk-inputs--refine .kalk-radio:has(input:checked){border-color:var(--lime)}
+#dotaznik .kalk-seg{flex-wrap:nowrap}
+#dotaznik .kalk-seg .jq-seg__opt{padding:0 8px;min-width:0}
+@media(max-width:760px){#dotaznik .kalk-seg{flex-wrap:wrap}}
+/* Dlaždice Ano / Ne: hodnota je v skrytém přepínači uvnitř dlaždice */
+#dotaznik .jq-seg__opt:has(input:checked){background:var(--lime);color:var(--on-lime);font-weight:600}
+#dotaznik .jq-seg__opt:has(input:focus-visible){outline:2px solid var(--lime);outline-offset:2px}
+#dotaznik .kalk-inputs--refine .kalk-field .kalk-seg{max-width:50%}
+@media(max-width:760px){#dotaznik .kalk-inputs--refine .kalk-field .kalk-seg{max-width:none}}
+/* Výtah: dlaždice a vysvětlení vedle sebe (na mobilu pod sebou) */
+#dotaznik .kalk-seg-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px;align-items:start}
+#dotaznik .kalk-inputs--refine .kalk-field .kalk-seg-row .kalk-seg{max-width:none}
+#dotaznik .kalk-seg-row .kalk-hint{margin:0}
+@media(max-width:760px){#dotaznik .kalk-seg-row{grid-template-columns:1fr;gap:12px}}
+/* Orientace střechy: na mobilu rozbalovací seznam místo dlaždic */
+@media(max-width:760px){
+#dotaznik #fveOrientTiles{display:none}
+#dotaznik #fveOrientace.jq-sr{position:static;width:100%;height:auto;margin:0;overflow:visible;clip:auto;opacity:1;border:1px solid var(--border-strong);padding:0 40px 0 14px}
+}
+
+/* Jednotné mezery ve všech polích kroků: mezi poli vždy 24 px, mezi nadpisem pole a polem / dlaždicemi / seznamem vždy 8 px (desktop i mobil) */
+.kalk-refine__body{gap:24px;padding:16px}
+.kalk-refine__field{gap:8px}
+#dotaznik .kalk-inputs--refine{gap:24px}
+#dotaznik .kalk-inputs--refine .jom-quiz__grid+.jom-quiz__grid{margin-top:0}
+#dotaznik .kalk-inputs .fve-calc__label{margin-bottom:8px}
+#dotaznik .kalk-inputs .jq-head{margin-bottom:8px}
+#dotaznik .kalk-inputs .jom-quiz__col>.jom-quiz__field+.jom-quiz__field{margin-top:24px}
+@media(max-width:760px){
+.kalk-refine__body{gap:24px;padding:16px}
+.kalk-refine__field{gap:8px}
+#dotaznik .kalk-inputs .jom-quiz__grid--3{gap:24px}
+}
+/* Řádek s nadpisem a přepínačem: nadpis sedí u dolního okraje, takže mezera pod ním je stejná jako u ostatních polí (8 px) */
+#dotaznik .kalk-inputs .jq-head{align-items:flex-end}
+#dotaznik .kalk-inputs .jq-head .fve-calc__label{margin-bottom:0}
+.kalk-refine__field[hidden]{display:none}
+/* Výchozí hodnota „Nevím“ šedě jako placeholder, po výběru bílý text */
+#kalkPanel0 select.is-default,#kalkPanel1 select.is-default,#kalkPanel2 select.is-default,#kalkPanel3 select.is-default,#kalkPanel4 select.is-default{color:var(--text-dim)}
+.kalk-form-grid .kalk-field--full{grid-column:1 / -1}

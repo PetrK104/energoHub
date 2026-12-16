@@ -8,8 +8,8 @@
 
   // Počet bytů: posuvník + číselné pole (stejně jako ve FVE kalkulačce)
   var num = $('quizApts');
-  if (num) {
-    var min = parseInt(num.min, 10) || 4, max = parseInt(num.max, 10) || 300;
+  if (num && !num.hasAttribute('data-no-slider')) {
+    var min = parseInt(num.min, 10) || 4, max = parseInt(num.max, 10) || 120;
     var row = document.createElement('div');
     row.className = 'jq-slider-row';
     var sl = document.createElement('input');

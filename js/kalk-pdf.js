@@ -176,13 +176,25 @@ var KALK_PDF = (function () {
     rows = rows.concat([
       ['Počet bytů', String(inp.apartments)],
       ['Roční spotřeba elektřiny domu', cz(Math.round((inp.annual_consumption_kwh || 0) / 1000)) + '\u00a0MWh (' +
-        (inp.monthly_advance_czk ? 'odhad ze zálohy ' + cz(inp.monthly_advance_czk) + '\u00a0Kč/měs. na byt' : 'odhad z počtu bytů') +
+        (inp.monthly_advance_czk ? 'odhad ze zálohy ' + cz(inp.monthly_advance_czk) + '\u00a0Kč/měs. na byt'
+          : inp.consumption_per_apartment_kwh ? (inp.consumption_type === 'vlastni' ? 'vlastní hodnota ' : inp.consumption_type === 'topeni' ? 'byt s elektrickým topením ' : 'byt bez elektrického topení ') + cz(inp.consumption_per_apartment_kwh) + '\u00a0kWh na byt ročně'
+          : 'odhad z počtu bytů') +
         (inp.common_consumption_kwh ? ' a společné spotřeby' : '') + ')'],
-      ['Výtah / společná kotelna', inp.elevator_or_common_boiler === true ? 'ano' : (inp.elevator_or_common_boiler === false ? 'ne' : 'neuvedeno')],
+      ['Výtah / společná kotelna', inp.elevator_or_common_boiler === true ? 'ano' : (inp.elevator_or_common_boiler === false ? 'ne' : 'neuvedeno (počítáno bez nich)')],
       ['Vybraná opatření', sel.map(function (k) { return KROK[k]; }).join(', ')]
     ]);
+    if (inp.connection) {
+      var DIST = { cez: 'ČEZ Distribuce', egd: 'EG.D (E.ON)', pre: 'PREdistribuce' };
+      var kombi = function (g) { return (g.phases === 1 ? 'jednofázový ' : 'třífázový ') + g.phases + '×' + g.breaker_a + '\u00a0A'; };
+      if (inp.connection.distributor) rows.push(['Distribuční území', DIST[inp.connection.distributor] || inp.connection.distributor]);
+      if (inp.connection.groups && inp.connection.groups.length) {
+        rows.push(['Elektroměr v bytech', inp.connection.groups.map(function (g) { return (inp.connection.groups.length > 1 ? g.apartments + '× ' : '') + kombi(g); }).join(', ')]);
+      }
+      if (inp.connection.common_area) rows.push(['Společné prostory (elektroměr)', kombi(inp.connection.common_area)]);
+    }
     if (has('fve')) {
       rows.push(['Orientace střechy', (ORIENT[inp.orientation] || 'jih') + (inp.orientation_touched ? '' : ' (nebylo upřesněno)')]);
+      if (inp.roof_area_m2) rows.push(['Plocha střechy', cz(inp.roof_area_m2) + '\u00a0m²']);
       rows.push(['Cena elektřiny ze sítě', cz(inp.electricity_price_czk_kwh, 2) + ' Kč/kWh']);
     }
     if (inp.heat) {
@@ -190,7 +202,7 @@ var KALK_PDF = (function () {
       rows.push(['Zateplení domu', inp.heat.house_insulated ? 'zateplený' : 'nezateplený']);
     }
     if (inp.windows) {
-      rows.push(['Okna a dveře', (STAV[inp.windows.state] || STAV.stara) + ', ' + cz(inp.windows.area_m2_per_apartment, 1) + ' m² na byt']);
+      rows.push(['Okna a dveře', (STAV[inp.windows.state] || STAV.stara) + ', ' + cz(inp.windows.area_m2_per_apartment, 1) + ' m² na byt (předpoklad)']);
     }
     content.push(facts(rows));
 
@@ -248,40 +260,13 @@ var KALK_PDF = (function () {
     }
     content.push({ stack: rozpis, unbreakable: true });
 
-    // Financování
-    if (tot.nzu_loan_czk) {
-      var loanBlock = [
-        heading('Financování úvěrem Nová zelená úsporám'),
-        tiles([
-          { label: 'VÝŠE ÚVĚRU', parts: { val: cz(tot.nzu_loan_czk), unit: 'Kč' } },
-          { label: 'DOBA SPLÁCENÍ', parts: { val: String(tot.loan_years), unit: 'let' } },
-          { label: 'MĚSÍČNÍ SPLÁTKA', parts: { val: cz(tot.loan_monthly_czk), unit: 'Kč' } }
-        ])
-      ];
-      if (known && tot.saving_year_czk) {
-        var monthly = (tot.saving_year_czk.lo + tot.saving_year_czk.hi) / 2 / 12;
-        var pay = tot.loan_monthly_czk;
-        var diff = monthly - pay;
-        loanBlock = loanBlock.concat(barChart('Úspora a splátka za měsíc', [
-          { label: 'Úspora (střed rozpětí)', value: monthly, color: C.lime },
-          { label: 'Splátka úvěru', value: pay, color: '#9a9ca6' }
-        ]));
-        loanBlock.push(note(diff >= 0
-          ? 'Po zaplacení splátky zůstává přibližně ' + kcFull(diff) + ' měsíčně.'
-          : 'Splátka převyšuje úsporu přibližně o ' + kcFull(-diff) + ' měsíčně.'));
-      }
-      loanBlock.push(note('Úvěr počítáme pro FVE, tepelné čerpadlo a okna. Úvěr z programu Nová zelená úsporám pro bytové domy je bezúročný' +
-        (tot.nzu_loan_capped ? ' a v tomto výpočtu je omezen stropem na jeden byt.' : '.')));
-      content.push({ stack: loanBlock, unbreakable: true });
-    }
-
     // Obecné poznámky (bez konkrétních dat výpočtu)
     var as = [];
     as.push('Všechny částky jsou včetně DPH.');
     as.push('Výsledky jsou uvedeny jako rozpětí, protože skutečné ceny i spotřeba se dům od domu liší.');
-    if (inp.consumption_estimated) as.push('Roční spotřeba elektřiny nebyla zadána, proto je odhadnutá z počtu bytů.');
+    if (inp.monthly_advance_czk) as.push('Roční spotřeba elektřiny je odhadnutá z měsíční zálohy na elektřinu v bytě.');
+    else if (inp.consumption_estimated) as.push('Roční spotřeba elektřiny nebyla zadána, proto je odhadnutá z počtu bytů.');
     as.push('Ceny a úspory vycházejí z hodnot platných v době vypracování.');
-    if (tot.nzu_loan_czk) as.push('Podmínky programu Nová zelená úsporám se mohou měnit. Aktuální podmínky je potřeba ověřit.');
     content.push({ stack: [heading('Použité předpoklady'), { ul: as, fontSize: 9.5, color: C.text }, note('Výpočet je orientační. Nenahrazuje projekt ani cenovou nabídku dodavatele.')], unbreakable: true });
 
     return frame('Orientační plán úspor', 'Orientační výpočet úspor pro bytový dům', content, logoSvg, dateText, A.verze);

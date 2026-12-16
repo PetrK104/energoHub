@@ -384,7 +384,7 @@
   .fvc .fvc-seg--desk{display:none}
   .fvc .fvc-select{display:block;width:100%;min-height:var(--field-h-compact);box-sizing:border-box;padding:0 40px 0 14px;background:var(--surface-1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.5)' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--border-strong);border-radius:8px;color:var(--text-white);font:500 16px/1 var(--font-body);cursor:pointer;-webkit-appearance:none;appearance:none;outline:none;transition:border-color .18s ease}
   .fvc .fvc-select:focus,.fvc .fvc-select:focus-visible{border-color:var(--lime);box-shadow:none;outline:none}
-  .fvc .fvc-select:has(option[value=""]:checked){color:var(--text-dim)}
+  .fvc .fvc-select:has(option[value=""]:checked),.fvc .fvc-select:has(option[value="N"]:checked){color:var(--text-dim)}
   .fvc .fvc-select option{background:var(--surface-1);color:var(--text-white)}
   .fve-var{gap:16px;padding:10px}
   .fve-var__img{width:clamp(88px,28%,110px);aspect-ratio:1293/1216;flex-shrink:0}

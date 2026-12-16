@@ -155,7 +155,7 @@
         </div>
         <div class="fve-costs__byty" id="costsBytyWrap" hidden>
           <label class="fve-costs__byty-label" for="costsByty">Počet bytů v domě</label>
-          <input class="fve-costs__byty-input" type="number" id="costsByty" min="4" max="300" value="20" data-input="int" inputmode="numeric">
+          <input class="fve-costs__byty-input" type="number" id="costsByty" min="4" max="120" value="20" data-input="int" inputmode="numeric">
         </div>
       </div>
     </div>
@@ -346,9 +346,9 @@
 <script src="js/autofill.js" defer></script>
 <script>(function(){var menu=document.getElementById('navMobile');var navbar=document.querySelector('.navbar');if(!menu||!navbar)return;new MutationObserver(function(){navbar.classList.toggle('navbar--menu-open',menu.classList.contains('is-open'));}).observe(menu,{attributes:true,attributeFilter:['class']});})();</script>
 <script src="js/fve-costs.js?v=2" defer></script>
-<script src="js/kalk-constants.js?v=34"></script>
+<script src="js/kalk-constants.js?v=36"></script>
 <script src="js/kalk-ceny.js?v=5"></script>
-<script src="js/kalk-engine.js?v=29"></script>
+<script src="js/kalk-engine.js?v=31"></script>
 <script>(function(){
   var STEPS=[10,20,30,40,50];
   // Položky samotné FVE (Kč bez DPH): pevná část + část na kWp
@@ -383,7 +383,7 @@
 
   function fmtN(n){return n.toLocaleString('cs-CZ');}
   function round5k(n){return Math.round(n/5000)*5000;}
-  function bytyVal(){var v=parseInt(elByty&&elByty.value,10);return v>=4&&v<=300?v:20;}
+  function bytyVal(){var v=parseInt(elByty&&elByty.value,10);return v>=4&&v<=120?v:20;}
 
   // Položky včetně JOM; { name, amount }
   function getRows(kwp,jom){

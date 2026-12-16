@@ -15,7 +15,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&icon_names=account_circle,add,arrow_forward,battery_charging_20,battery_charging_full,call,chat_bubble,check,check_circle,checklist,chevron_left,chevron_right,close,compare_arrows,description,eco,engineering,expand_content,expand_less,expand_more,fact_check,fire_extinguisher,gavel,gpp_bad,handshake,hub,info,local_fire_department,location_on,mail,menu_book,north_east,open_in_new,receipt_long,remove,roofing,schedule,search,security,south_east,swap_horiz,table_chart,trending_up,visibility,visibility_off,work&display=block" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=36">
-<link rel="stylesheet" href="css/kalkulacka.css?v=68">
+<link rel="stylesheet" href="css/jom.css?v=615">
+<link rel="stylesheet" href="css/kalkulacka.css?v=88">
 <link rel="stylesheet" href="css/search.css?v=5">
 <link rel="stylesheet" href="css/navbar-mobile-v2.css">
 </head>
@@ -117,7 +118,7 @@
 <!-- Hero -->
 <!-- Wizard -->
 <section class="kalk-wizard-section" id="kalkulacka">
-  <div class="kalk-wizard">
+  <div class="kalk-wizard" id="dotaznik">
     <h1 class="kalk-sr-title">Kalkulačka úspor pro bytový dům</h1>
     <div class="kalk-sr-title" id="kalkLive" role="status" aria-live="polite" aria-atomic="true"></div>
 
@@ -220,27 +221,69 @@
 
       <p class="kalk-hint" id="kalkPrefillNote" hidden>Údaje jsme převzali z&nbsp;předchozí kalkulačky. Můžete je upravit.</p>
 
-      <div class="kalk-fields">
-        <div class="kalk-field">
-          <label class="kalk-label" for="kalkByty">Počet bytů / odběrných míst</label>
-          <input type="number" id="kalkByty" class="kalk-input" min="4" max="300" placeholder="např. 24" data-input="int" inputmode="numeric">
-          <p class="form-error" id="kalkBytyErr" role="alert" hidden></p>
-        </div>
-        <div class="kalk-field" role="radiogroup" aria-labelledby="kalkVytahLabel">
-          <span class="kalk-label" id="kalkVytahLabel">Dům má výtah / společnou kotelnu</span>
-          <div class="kalk-radios">
-            <label class="kalk-radio"><input type="radio" name="kalkVytah" value="ano"><span class="kalk-radio__dot" aria-hidden="true"></span><span class="kalk-radio__body"><strong>Ano</strong></span></label>
-            <label class="kalk-radio"><input type="radio" name="kalkVytah" value="ne"><span class="kalk-radio__dot" aria-hidden="true"></span><span class="kalk-radio__body"><strong>Ne</strong></span></label>
+      <div class="jom-quiz__inputs kalk-inputs">
+        <div class="jom-quiz__grid jom-quiz__grid--3 jom-quiz__grid--full">
+          <div class="jom-quiz__col">
+            <div class="jom-quiz__field">
+              <label class="fve-calc__label" for="quizDistributor">Distribuční území</label>
+              <select class="jom-quiz__select" id="quizDistributor" required>
+                <option value="" selected disabled>Vyberte distributora</option>
+                <option value="cez">ČEZ Distribuce</option>
+                <option value="egd">EG.D (E.ON)</option>
+                <option value="pre">PREdistribuce (Praha)</option>
+              </select>
+              <p class="form-error" id="quizDistributorErr" role="alert" hidden></p>
+            </div>
           </div>
-          <p class="form-error" id="kalkVytahErr" role="alert" hidden></p>
-          <span class="kalk-hint">Společnou elektřinu (výtah, osvětlení, čerpadla, větrání) platí SVJ ze společného účtu, v&nbsp;zálohách bytů není. Odhadneme ji podle toho, zda dům výtah nebo společnou kotelnu má.</span>
         </div>
-        <div class="kalk-field">
-          <label class="kalk-label" for="kalkZaloha">Měsíční záloha na elektřinu v&nbsp;typickém bytě<span class="kalk-unit"> (Kč)</span> <span class="kalk-optional">(nepovinné)</span></label>
-          <span class="kalk-input-wrap"><input type="text" inputmode="numeric" id="kalkZaloha" class="kalk-input" placeholder="např. 1 500" data-input="int"><button type="button" class="kalk-input-clear" aria-label="Vymazat pole"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></span>
-          <p class="form-error" id="kalkZalohaErr" role="alert" hidden></p>
-          <span class="kalk-hint">Najdete ji ve vyúčtování nebo v&nbsp;zálohách. Stačí běžný byt, bez společných prostor. Pokud ji neznáte, nechte prázdné, spotřebu odhadneme z&nbsp;počtu bytů.</span>
-        </div>
+
+        <section class="jom-quiz__group" aria-label="Byty v domě">
+          <div class="jom-quiz__grid jom-quiz__grid--3">
+            <div class="jom-quiz__col">
+              <div class="jom-quiz__field">
+                <div class="jq-head"><label class="fve-calc__label" for="quizApts">Počet bytů v domě</label></div>
+                <input type="number" class="jom-quiz__input" id="quizApts" data-no-slider min="4" max="120" placeholder="Zadejte počet" data-input="int" inputmode="numeric">
+                <p class="form-error" id="quizAptsErr" role="alert" hidden></p>
+              </div>
+            </div>
+            <div class="jom-quiz__col">
+              <div class="jom-quiz__field">
+                <div class="jq-head"><label class="fve-calc__label" for="quizUse">Průměrná spotřeba na byt</label><label class="jq-switch"><input type="checkbox" id="quizUseSwitch"><span class="jq-switch__track" aria-hidden="true"></span><span class="jq-switch__text">Vlastní hodnota</span></label></div>
+                <select class="jom-quiz__select" id="quizUse">
+                  <option value="" selected>Nevím</option>
+                  <option value="bez">Bez el. topení a ohřevu vody</option>
+                  <option value="topeni">S elektrickým topením</option>
+                  <option value="vlastni">Zadám vlastní hodnotu</option>
+                </select>
+                <input type="number" class="jom-quiz__input jom-quiz__input--sub" id="quizUseCustom" min="500" max="30000" placeholder="Spotřeba na byt v kWh ročně" data-input="int" inputmode="numeric" aria-label="Průměrná roční spotřeba na byt v kWh" hidden>
+                <p class="form-error" id="quizUseErr" role="alert" hidden></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="jom-quiz__grid jom-quiz__grid--3">
+            <div class="jom-quiz__col">
+              <div class="jom-quiz__field">
+                <label class="fve-calc__label" for="quizPhase">Elektroměr v&nbsp;bytech</label>
+                <select class="jom-quiz__select" id="quizPhase" required>
+                  <option value="" selected disabled>Vyberte typ</option>
+                  <option value="1">Jednofázový</option>
+                  <option value="3">Třífázový</option>
+                </select>
+                <p class="form-error" id="quizPhaseErr" role="alert" hidden></p>
+              </div>
+            </div>
+            <div class="jom-quiz__col">
+              <div class="jom-quiz__field">
+                <label class="fve-calc__label" for="quizBreaker">Hodnota jističe</label>
+                <select class="jom-quiz__select" id="quizBreaker" required disabled>
+                  <option value="" selected disabled>Vyberte elektroměr</option>
+                </select>
+                <p class="form-error" id="quizBreakerErr" role="alert" hidden></p>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
       <div class="kalk-footer">
@@ -257,22 +300,50 @@
 
       <details class="kalk-refine">
         <summary>Upřesnit výpočet</summary>
-        <div class="kalk-refine__body">
-          <label class="kalk-refine__field">Distribuční území
-            <select id="jomDistributor">
-              <option value="">Nevím</option>
-              <option value="cez">ČEZ Distribuce</option>
-              <option value="egd">EG.D (E.ON)</option>
-              <option value="pre">PREdistribuce (Praha)</option>
-            </select>
-          </label>
-          <label class="kalk-refine__field">Připojení bytů
-            <select id="jomPripojeni">
-              <option value="">Různé / nevím</option>
-              <option value="1x25">1×25 A</option>
-              <option value="3x20">3×20 A</option>
-            </select>
-          </label>
+        <div class="kalk-refine__body jom-quiz__inputs kalk-inputs kalk-inputs--refine">
+          <div class="jom-quiz__grid jom-quiz__grid--3">
+            <div class="jom-quiz__col">
+              <div class="jom-quiz__field">
+                <label class="fve-calc__label" for="quizCPhase">Elektroměr ve společných prostorách</label>
+                <select class="jom-quiz__select" id="quizCPhase">
+                  <option value="" selected>Nevím</option>
+                  <option value="1">Jednofázový</option>
+                  <option value="3">Třífázový</option>
+                </select>
+                <p class="form-error" id="quizCPhaseErr" role="alert" hidden></p>
+              </div>
+            </div>
+            <div class="jom-quiz__col">
+              <div class="jom-quiz__field">
+                <label class="fve-calc__label" for="quizCBreaker">Hodnota jističe</label>
+                <select class="jom-quiz__select" id="quizCBreaker" disabled>
+                  <option value="" selected disabled>Vyberte elektroměr</option>
+                </select>
+                <p class="form-error" id="quizCBreakerErr" role="alert" hidden></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="kalk-field">
+            <span class="fve-calc__label" id="kalkVytahLabel">Dům má výtah / společnou kotelnu</span>
+            <div class="kalk-seg-row">
+              <div class="jq-seg kalk-seg" role="radiogroup" aria-labelledby="kalkVytahLabel">
+                <label class="jq-seg__opt"><input type="radio" name="kalkVytah" value="ano" class="jq-sr"><span>Ano</span></label>
+                <label class="jq-seg__opt"><input type="radio" name="kalkVytah" value="ne" class="jq-sr"><span>Ne</span></label>
+              </div>
+              <span class="kalk-hint">Společnou elektřinu (výtah, osvětlení, čerpadla, větrání) platí SVJ ze společného účtu, v&nbsp;zálohách bytů není. Bez odpovědi počítáme dům bez výtahu a kotelny a rozpětí výsledku je širší.</span>
+            </div>
+          </div>
+
+          <div class="jom-quiz__exc" id="quizExc">
+            <div class="jom-quiz__exc-rows" id="quizExcRows"></div>
+            <div class="jom-quiz__actions">
+              <button type="button" class="jom-quiz__link-btn" id="quizExcAdd" disabled>
+                <span class="ms-icon" aria-hidden="true">add</span><span id="quizExcAddText">Některé byty mají jiný elektroměr nebo jistič</span>
+              </button>
+            </div>
+            <p class="form-error" id="quizExcErr" role="alert" hidden></p>
+          </div>
         </div>
       </details>
 
@@ -326,13 +397,38 @@
 
       <details class="kalk-refine">
         <summary>Upřesnit výpočet</summary>
-        <div class="kalk-refine__body">
-          <label class="kalk-refine__field">Orientace střechy
-            <select id="fveOrientace"></select>
-          </label>
-          <label class="kalk-refine__field"><span>Cena elektřiny ze sítě<span class="kalk-unit"> (Kč/kWh)</span></span>
-            <span class="kalk-input-wrap"><input type="text" inputmode="decimal" id="fveCenaEl" value="6,0" data-input="dec" data-min="1" data-max="30" data-limit-msg="Zadejte cenu elektřiny od 1 do 30 Kč/kWh."><button type="button" class="kalk-input-clear" aria-label="Vymazat pole"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></span>
-          </label>
+        <div class="kalk-refine__body jom-quiz__inputs kalk-inputs kalk-inputs--refine">
+          <div class="jom-quiz__grid jom-quiz__grid--3">
+            <div class="jom-quiz__col">
+              <div class="jom-quiz__field">
+                <span class="fve-calc__label" id="fveOrientLab">Orientace střechy</span>
+                <select id="fveOrientace" class="jom-quiz__select jq-sr" tabindex="-1" aria-labelledby="fveOrientLab"></select>
+                <div class="jq-seg kalk-seg" id="fveOrientTiles" role="radiogroup" aria-labelledby="fveOrientLab"></div>
+                <p class="kalk-hint">Nejlepší výnos dává orientace na jih.</p>
+              </div>
+            </div>
+            <div class="jom-quiz__col">
+              <div class="jom-quiz__field">
+                <label class="fve-calc__label" for="fveStrecha">Velikost střechy<span class="kalk-unit"> (m²)</span></label>
+                <span class="kalk-input-wrap"><input type="text" class="jom-quiz__input" inputmode="numeric" id="fveStrecha" placeholder="např. 600" data-input="int" data-min="20" data-max="20000" data-limit-msg="Zadejte plochu střechy od 20 do 20 000 m²."><button type="button" class="kalk-input-clear" aria-label="Vymazat pole"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></span>
+              </div>
+            </div>
+          </div>
+          <div class="jom-quiz__grid jom-quiz__grid--3">
+            <div class="jom-quiz__col">
+              <div class="jom-quiz__field">
+                <label class="fve-calc__label" for="kalkZaloha">Záloha na elektřinu v&nbsp;typickém bytě<span class="kalk-unit"> (Kč měsíčně)</span></label>
+                <span class="kalk-input-wrap"><input type="text" class="jom-quiz__input" inputmode="numeric" id="kalkZaloha" placeholder="např. 1 500" data-input="int" data-min="300" data-max="10000" data-limit-msg="Zadejte měsíční zálohu od 300 do 10 000 Kč."><button type="button" class="kalk-input-clear" aria-label="Vymazat pole"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></span>
+              </div>
+            </div>
+            <div class="jom-quiz__col">
+              <div class="jom-quiz__field">
+                <label class="fve-calc__label" for="fveCenaEl">Cena elektřiny ze sítě<span class="kalk-unit"> (Kč/kWh)</span></label>
+                <span class="kalk-input-wrap"><input type="text" class="jom-quiz__input" inputmode="decimal" id="fveCenaEl" value="6,0" data-input="dec" data-min="1" data-max="30" data-limit-msg="Zadejte cenu elektřiny od 1 do 30 Kč/kWh."><button type="button" class="kalk-input-clear" aria-label="Vymazat pole"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></span>
+              </div>
+            </div>
+          </div>
+          <span class="kalk-hint">Pokud zadáte zálohu, spotřeba domu se spočítá z&nbsp;ní místo z&nbsp;průměrné spotřeby na byt.</span>
         </div>
       </details>
 
@@ -412,9 +508,6 @@
         <div class="kalk-refine__body">
           <label class="kalk-refine__field"><span>Roční náklady na teplo a&nbsp;TUV dnes<span class="kalk-unit"> (Kč)</span></span>
             <span class="kalk-input-wrap"><input type="text" inputmode="numeric" id="tcNakladyInput" placeholder="např. 700 000" data-input="int"><button type="button" class="kalk-input-clear" aria-label="Vymazat pole"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></span>
-          </label>
-          <label class="kalk-refine__field"><span>Cena elektřiny ze sítě<span class="kalk-unit"> (Kč/kWh)</span></span>
-            <span class="kalk-input-wrap"><input type="text" inputmode="decimal" id="tcCenaEl" value="6,0" data-input="dec" data-min="1" data-max="30" data-limit-msg="Zadejte cenu elektřiny od 1 do 30 Kč/kWh."><button type="button" class="kalk-input-clear" aria-label="Vymazat pole"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></span>
           </label>
           <label class="kalk-refine__field">Zateplení domu
             <select id="tcDum">
@@ -509,7 +602,7 @@
               <option value="nova">Nová okna&nbsp;– po roce 2010</option>
             </select>
           </label>
-          <label class="kalk-refine__field"><span>Plocha oken a&nbsp;dveří na byt<span class="kalk-unit"> (m²)</span></span>
+          <label class="kalk-refine__field" hidden><span>Plocha oken a&nbsp;dveří na byt<span class="kalk-unit"> (m²)</span></span>
             <span class="kalk-input-wrap"><input type="text" inputmode="decimal" id="zatPlochaInput" placeholder="8" data-input="dec" data-min="1" data-max="40" data-limit-msg="Zadejte plochu oken a dveří od 1 do 40 m² na byt."><button type="button" class="kalk-input-clear" aria-label="Vymazat pole"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></span>
           </label>
         </div>
@@ -700,12 +793,12 @@
               <input type="text" id="kalkJmeno" class="kalk-input" placeholder="Jan Novák" maxlength="100" required>
             </div>
             <div class="kalk-field">
-              <label class="kalk-label" for="kalkEmail">E-mail</label>
-              <input type="email" id="kalkEmail" class="kalk-input" placeholder="jan@svj-example.cz" maxlength="254" required>
-            </div>
-            <div class="kalk-field">
               <label class="kalk-label" for="kalkTel">Telefon <span class="kalk-optional">(nepovinné)</span></label>
               <input type="tel" id="kalkTel" class="kalk-input" placeholder="+420 777 000 000" data-input="tel">
+            </div>
+            <div class="kalk-field kalk-field--full">
+              <label class="kalk-label" for="kalkEmail">E-mail</label>
+              <input type="email" id="kalkEmail" class="kalk-input" placeholder="jan@svj-example.cz" maxlength="254" required>
             </div>
           </div>
           <label class="form-consent">
@@ -785,11 +878,12 @@
 <script src="js/navbar.js" defer></script>
 <script src="js/autofill.js" defer></script>
 <script src="js/input-filter.js?v=6" defer></script>
-<script src="js/kalk-constants.js?v=34"></script>
+<script src="js/kalk-constants.js?v=36"></script>
 <script src="js/kalk-ceny.js?v=5"></script>
-<script src="js/kalk-engine.js?v=29"></script>
-<script src="js/kalk-pdf.js?v=28" defer></script>
-<script src="js/kalkulacka.js?v=66" defer></script>
+<script src="js/kalk-engine.js?v=31"></script>
+<script src="js/kalk-pdf.js?v=31" defer></script>
+<script src="js/jom-ui.js?v=9" defer></script>
+<script src="js/kalkulacka.js?v=73" defer></script>
 <script type="module" src="assets/js/search-overlay.js?v=2"></script>
 <script src="js/input-clear.js?v=99" defer></script>
 </body>
