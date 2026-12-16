@@ -228,6 +228,21 @@
   .fve-costs__byty { position: absolute; top: calc(100% + 8px); right: 0; z-index: 5; }
 }
 
+/* Přepínač JOM a pole s počtem bytů mají vždy stejnou výšku */
+.fve-costs__jom-toggle { box-sizing: border-box; height: 46px; align-items: stretch; }
+.fve-costs__jom-btn { box-sizing: border-box; min-height: 0; }
+
+/* Pole s počtem bytů: vždy vpravo, popisek pod ním zarovnaný vpravo; výchozí číslo šedě, po úpravě bíle */
+.fve-costs__byty-input:not(.is-edited) { color: var(--text-dim); }
+.fve-costs__byty { flex-direction: column-reverse; align-items: flex-end; gap: 6px; }
+.fve-costs__byty-label { text-align: right; white-space: nowrap; }
+.fve-costs__byty-input { box-sizing: border-box; height: 46px; }
+/* Do 1100 px: pole hned vedle přepínače (vpravo), popisek pod ním; nad 1100 px překryv pod přepínačem */
+@media (max-width: 1100px) {
+  .fve-costs__jom-row { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; position: relative; }
+  .fve-costs__byty { position: static; top: auto; right: auto; }
+}
+
 /* Hodnocení nabídky: podnadpisy úvodu ve stejném stylu jako podnadpisy na stránce Baterie k FVE (.fve-battery__sub) */
 .fve-price__intro .fve-price__col-title { font: 600 var(--h3-lg)/var(--lh-heading) var(--font-heading); color: var(--text-white); margin: 48px 0 var(--subhead-gap); }
 

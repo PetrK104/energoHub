@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/search.css?v=5">
 <link rel="stylesheet" href="css/navbar-mobile-v2.css">
 <style>
+@media(max-width:900px){.bsec-sub__img-layout.posudek-img-last .bsec-sub__img-wrap{order:1}}
 body .bsec-topic{padding-bottom:var(--sec-half)}
 .posudek-contact-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 48px;padding:var(--card-pad-m);background:#0f1014;border:1px solid var(--border);border-radius:8px}
 .posudek-contact{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:20px 48px}
@@ -29,6 +30,7 @@ body .bsec-topic{padding-bottom:var(--sec-half)}
 .posudek-contact__icon .ms-icon{font-size:32px}
 .posudek-contact__value{font:600 20px/1.3 var(--font-heading);color:var(--text-white);text-decoration:none;transition:color .2s ease}
 a.posudek-contact__value:hover{color:var(--lime)}
+@media(max-width:760px){.posudek-contact-row{flex-direction:column;align-items:center;text-align:center;gap:16px}.posudek-contact-row .bsec-sub__heading{font-size:20px}.posudek-contact{flex-direction:column;align-items:center;gap:12px}.posudek-contact__icon .ms-icon{font-size:24px}.posudek-contact__value{font-size:17px}}
 </style>
 </head>
 <body>
@@ -207,7 +209,7 @@ a.posudek-contact__value:hover{color:var(--lime)}
         </div>
       </div>
 
-      <div class="bsec-sub__img-layout">
+      <div class="bsec-sub__img-layout posudek-img-last">
         <div class="bsec-topic__subsect" id="posudek-a-banka">
           <h2 data-search-keys="energetický posudek pro banku, dokumenty pro banku, bezúročný úvěr banka, energetické hodnocení banka, PENB banka, smlouva o úvěru NZÚ" class="bsec-sub__heading">Posudek a banka</h2>
           <p class="bsec-topic__intro">Bezúročný úvěr z programu NZÚ poskytují spolupracující banky a stavební spořitelny. Energetické hodnocení z&nbsp;posudku proto nepoužijete jen pro SFŽP, ale předáváte ho i&nbsp;bance. Když žádáte banku o úvěr, předkládáte jí:</p>
@@ -249,7 +251,7 @@ a.posudek-contact__value:hover{color:var(--lime)}
         </ul>
       </div>
 
-      <div class="bsec-sub__img-layout bsec-sub__img-layout--portrait">
+      <div class="bsec-sub__img-layout bsec-sub__img-layout--portrait posudek-img-last">
         <div class="bsec-sub__img-wrap">
           <img src="assets/images/case_study.webp" width="1405" height="735" alt="Bytový dům s fotovoltaickou elektrárnou na střeše" loading="lazy">
         </div>

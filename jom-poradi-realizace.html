@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="V jakém pořadí řešit JOM, FVE, okna, tepelné čerpadlo a zateplení bytového domu – co se vrací nejdřív a proč se tepelné čerpadlo plánuje společně s výměnou oken.">
+<meta name="keywords" content="pořadí realizace JOM FVE tepelné čerpadlo, co řešit dřív bytový dům, JOM FVE tepelné čerpadlo okna zateplení, pořadí energetických opatření SVJ, kdy zateplit fasádu, předimenzované tepelné čerpadlo, návratnost zateplení fasády, výměna oken před tepelným čerpadlem">
+<meta name="category" content="Jednotné odběrné místo (JOM)">
+<title>Pořadí energetických opatření v bytovém domě – JOM, FVE, tepelné čerpadlo, zateplení – Průvodce JOM – Energohub.info</title>
+<link rel="icon" type="image/png" href="assets/images/fav_icon.png">
+<link rel="apple-touch-icon" href="assets/images/fav_icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&icon_names=account_circle,add,arrow_forward,battery_charging_20,battery_charging_full,call,chat_bubble,check,check_circle,checklist,chevron_left,chevron_right,close,compare_arrows,description,eco,engineering,expand_content,expand_less,expand_more,fact_check,fire_extinguisher,gavel,gpp_bad,handshake,hub,info,local_fire_department,location_on,mail,menu_book,north_east,open_in_new,receipt_long,remove,roofing,schedule,search,security,south_east,swap_horiz,table_chart,trending_up,visibility,visibility_off,work&display=block" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=36">
+<link rel="stylesheet" href="css/guide-shared.css?v=14">
+<link rel="stylesheet" href="css/jom.css?v=615">
+<style>
+.poradi{background:var(--bg-alt)}
+.poradi__container{width:100%;max-width:1440px;margin:0 auto;padding:0 80px}
+.poradi__header{margin-bottom:48px;max-width:760px}
+.poradi__title{font:600 var(--fs-h2)/var(--lh-heading) var(--font-heading);color:var(--text-white);margin:0 0 16px}
+.poradi__lead{font:400 var(--fs-lead)/var(--lh-lead) var(--font-body);color:var(--text-muted);margin:0}
+.poradi__list{list-style:none;margin:0;padding:0;position:relative}
+.poradi__list:before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:1px;background:var(--border-strong)}
+.poradi-step{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 var(--grid-gap-l);padding-bottom:var(--block-gap)}
+.poradi-step:last-child{padding-bottom:0}
+.poradi-step--has-sub{padding-bottom:48px}
+.poradi-step--sub .poradi-step__name{margin-top:0}
+.poradi-step__node{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--bg-alt);border:1px solid var(--lime);font:700 16px/1 var(--font-heading);color:var(--lime)}
+.poradi-step__name{font:600 var(--h3-lg)/var(--lh-heading) var(--font-heading);color:var(--text-white);margin:4px 0 8px}
+.poradi-step__lead{font:400 var(--fs-text)/var(--lh-text) var(--font-body);color:var(--text-muted);margin:0 0 24px;max-width:680px}
+.poradi-step__grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:var(--grid-gap-l);align-items:start}
+.poradi-step__fact{padding-left:24px;border-left:1px solid var(--border-strong)}
+.poradi-step__fact-value{display:block;font:700 36px/1 var(--font-heading);color:var(--lime);margin-bottom:8px}
+.poradi-step__fact-label{display:block;font:400 var(--fs-small)/var(--lh-small) var(--font-body);color:var(--text-muted)}
+.poradi-step__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--list-gap)}
+.poradi-step__list li{position:relative;padding-left:20px;font:400 var(--fs-text)/var(--lh-text) var(--font-body);color:var(--text-muted)}
+.poradi-step__list li:before{content:"–";position:absolute;left:0;color:var(--lime);font-weight:700}
+.poradi-step__list strong{font-weight:600;color:var(--text-white)}
+.poradi-note{margin:24px 0 0;font:400 var(--fs-caption)/var(--lh-caption) var(--font-body);color:var(--text-dim);text-align:right}
+@media(max-width:1100px){.poradi__container{padding:0 20px}.poradi-step__grid{grid-template-columns:1fr}.poradi-step__fact{padding:16px 0 0;border-left:0;border-top:1px solid var(--border-strong)}}
+@media(max-width:760px){.poradi__container{padding:0 16px}.poradi__header{margin-bottom:32px}.poradi__list:before{left:15px}.poradi-step{grid-template-columns:32px minmax(0,1fr);gap:0 16px}.poradi-step__node{width:32px;height:32px;font-size:14px}.poradi-step__name{margin-top:2px;font-size:22px}.poradi-step__fact-value{font-size:30px}}
+</style>
+<link rel="stylesheet" href="css/search.css?v=5">
+<link rel="stylesheet" href="css/navbar-mobile-v2.css">
+</head>
+<body class="rhythm-pilot">
+<a class="skip-link" href="#obsah">Přeskočit na obsah</a>
+
+<header class="site-header">
+  <div class="navbar-container">
+    <nav class="navbar">
+      <a href="index.html" class="navbar-logo">
+        <img src="assets/images/Logo.svg" width="248" height="199" alt="Energohub">
+      </a>
+
+      <ul class="navbar-links">
+        <li class="nav-dropdown">
+          <button type="button" class="nav-dropdown__trigger" aria-haspopup="true" aria-expanded="false">Průvodci opatření <span class="nav-dropdown__arrow">▾</span></button>
+          <ul class="nav-dropdown__menu">
+            <div class="nav-dropdown__menu-inner">
+              <li><a href="pruvodce-jom.html">Jednotné odběrné místo (JOM)</a></li>
+              <li><a href="pruvodce-fve.html">Fotovoltaika</a></li>
+              <li class="nav-dropdown__item--soon"><span>Teplo a TUV</span><span class="nav-dropdown__badge">Připravujeme</span></li>
+              <li class="nav-dropdown__item--soon"><span>Okna a dveře</span><span class="nav-dropdown__badge">Připravujeme</span></li>
+              <li class="nav-dropdown__item--soon"><span>Zateplení</span><span class="nav-dropdown__badge">Připravujeme</span></li>
+            </div>
+          </ul>
+        </li>
+        <li class="nav-dropdown">
+          <button type="button" class="nav-dropdown__trigger" aria-haspopup="true" aria-expanded="false">Poradna <span class="nav-dropdown__arrow">▾</span></button>
+          <ul class="nav-dropdown__menu">
+            <div class="nav-dropdown__menu-inner">
+              <li><a href="bezpecnost.html">Bezpečnost</a></li>
+              <li><a href="dotace.html">Dotace a financování</a></li>
+              <li><a href="forum.html">Fórum</a></li>
+            </div>
+          </ul>
+        </li>
+        <li><a href="kalkulacka.html">Kalkulačka úspor</a></li>
+        <li><a href="index.html#o-nas">O nás</a></li>
+        <li><a href="kontakty.html">Kontakty</a></li>
+      </ul>
+
+      <div class="navbar-actions">
+        <button type="button" class="navbar-search" id="searchOpen" aria-label="Hledat"
+                aria-keyshortcuts="/ Control+k"><span class="ms-icon" aria-hidden="true">search</span></button>
+      </div>
+
+      <button type="button" class="navbar-burger" id="navBurger" aria-label="Otevřít menu" aria-expanded="false">
+        <span class="navbar-burger__bar"></span>
+        <span class="navbar-burger__bar"></span>
+        <span class="navbar-burger__bar"></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Mobilní menu -->
+  <div class="navbar-mobile navbar-mobile--v2" id="navMobile" aria-hidden="true">
+    <nav class="navbar-mobile__nav">
+
+      <!-- Průvodci — accordion -->
+      <details class="nm2__accordion">
+        <summary class="nm2__row">
+          <span class="nm2__title">Průvodci opatření</span>
+          <span class="ms-icon nm2__arrow" aria-hidden="true">expand_more</span>
+        </summary>
+        <ul class="nm2__sub">
+          <li><a href="pruvodce-jom.html" class="nm2__sub-link">Jednotné odběrné místo</a></li>
+          <li><a href="pruvodce-fve.html" class="nm2__sub-link">Fotovoltaika</a></li>
+        </ul>
+      </details>
+
+      <!-- Poradna — accordion -->
+      <details class="nm2__accordion">
+        <summary class="nm2__row">
+          <span class="nm2__title">Poradna</span>
+          <span class="ms-icon nm2__arrow" aria-hidden="true">expand_more</span>
+        </summary>
+        <ul class="nm2__sub">
+          <li><a href="bezpecnost.html" class="nm2__sub-link">Bezpečnost</a></li>
+          <li><a href="dotace.html" class="nm2__sub-link">Dotace a financování</a></li>
+          <li><a href="forum.html" class="nm2__sub-link">Fórum</a></li>
+        </ul>
+      </details>
+
+      <!-- Standalone -->
+      <a href="kalkulacka.html" class="nm2__row nm2__row--link">
+        <span class="nm2__title">Kalkulačka úspor</span>
+      </a>
+      <a href="index.html#o-nas" class="nm2__row nm2__row--link">
+        <span class="nm2__title">O nás</span>
+      </a>
+      <a href="kontakty.html" class="nm2__row nm2__row--link">
+        <span class="nm2__title">Kontakty</span>
+      </a>
+
+    </nav>
+  </div>
+</header>
+
+<main class="page-main"><span id="obsah" tabindex="-1"></span>
+
+<!-- ── Sub-page hero ── -->
+<section class="guide-sub-hero">
+  <div class="guide-sub-hero__container">
+    <nav class="guide-sub-hero__breadcrumb" aria-label="Drobečková navigace">
+      <a href="pruvodce-jom.html">Průvodce JOM</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Pořadí realizace</span>
+    </nav>
+    <h1 class="guide-sub-hero__title">Pořadí energetických opatření v&nbsp;bytovém domě</h1>
+    <p class="guide-sub-hero__desc">Od JOM po zateplení: pořadí opatření, které šetří peníze, a důvody, proč na něm záleží.</p>
+    <p class="guide-sub-hero__meta">
+      <span class="ms-icon guide-sub-hero__clock" aria-hidden="true">schedule</span>
+      Doba čtení: 4 min.
+    </p>
+  </div>
+</section>
+
+<section class="jom-worth" id="poradi">
+  <div class="jom-worth__container">
+    <div class="jom-worth__grid">
+      <div class="jom-worth__top">
+        <div class="jom-worth__top-text">
+          <h2 data-search-keys="pořadí realizace, co řešit dřív, JOM FVE tepelné čerpadlo okna zateplení, pořadí opatření bytový dům" class="jom-worth__title" id="poradi-rozhoduje-kolik-se-vrati">Pořadí rozhoduje, kolik z&nbsp;investice se vrátí</h2>
+          <p class="jom-worth__text">Opatření na bytovém domě na sebe navazují. JOM umožní naplno využít elektřinu z&nbsp;FVE, FVE zlevní zejména ohřev vody tepelným čerpadlem a&nbsp;koordinace oken, čerpadla a&nbsp;budoucího zateplení určí, jak velké čerpadlo dům potřebuje. Při špatném návrhu platíte za zařízení, které je zbytečně velké, nebo za elektřinu, kterou dům nevyužije.</p>
+          <p class="jom-worth__text">Postupujte od opatření, která se vrací nejrychleji, k&nbsp;těm nejpomalejším – vždy ale s&nbsp;celkovým plánem, aby na sebe kroky technicky navazovaly. Úspora z&nbsp;prvních kroků pak pomáhá financovat další.</p>
+        </div>
+        <div class="jom-worth__top-stats">
+          <div class="jom-worth__stats">
+            <div class="jom-worth__stat">
+              <div class="jom-worth__stat-row"><span class="jom-worth__stat-value">4&nbsp;–&nbsp;6</span><span class="jom-worth__stat-unit">let</span></div>
+              <span class="jom-worth__stat-label">orientační návratnost samotného JOM (u středních a&nbsp;větších domů)</span>
+            </div>
+            <div class="jom-worth__stat">
+              <div class="jom-worth__stat-row"><span class="jom-worth__stat-value">5&nbsp;–&nbsp;7</span><span class="jom-worth__stat-unit">let</span></div>
+              <span class="jom-worth__stat-label">orientační návratnost FVE s&nbsp;JOM</span>
+            </div>
+            <div class="jom-worth__stat">
+              <div class="jom-worth__stat-row"><span class="jom-worth__stat-value">15&nbsp;–&nbsp;25</span><span class="jom-worth__stat-unit">let</span></div>
+              <span class="jom-worth__stat-label">orientační návratnost zateplení fasády (odhad při úvěrovém financování)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="poradi" id="kroky">
+  <div class="poradi__container">
+    <div class="poradi__header">
+      <h2 data-search-keys="čtyři kroky realizace, JOM jako první, FVE, okna společně s tepelným čerpadlem, zateplení fasády nakonec" class="poradi__title" id="ctyri-kroky-realizace">Čtyři kroky, každý navazuje na předchozí</h2>
+      <p class="poradi__lead">U každého kroku je vidět, co přináší a proč přichází právě v tomto pořadí.</p>
+    </div>
+    <ol class="poradi__list">
+      <li class="poradi-step">
+        <span class="poradi-step__node" aria-hidden="true">1</span>
+        <div class="poradi-step__main">
+          <h3 class="poradi-step__name">Jednotné odběrné místo (JOM)</h3>
+          <p class="poradi-step__lead">Jeden elektroměr místo desítek. Organizačně náročnější na shodu v&nbsp;domě, ale ekonomicky nejúčinnější základ pro vlastní spotřebu z&nbsp;FVE.</p>
+          <div class="poradi-step__grid">
+            <div>
+              <ul class="poradi-step__list">
+                <li>Bez JOM a&nbsp;bez sdílení do bytů (jen společné prostory) využije dům z&nbsp;FVE orientačně jen 20&nbsp;–&nbsp;35&nbsp;% vyrobené elektřiny, s&nbsp;komunitním sdílením 30&nbsp;–&nbsp;45&nbsp;% a&nbsp;s&nbsp;JOM 60&nbsp;–&nbsp;75&nbsp;% (bez baterie).</li>
+                <li>Úspora na fixních platbách za jističe z&nbsp;JOM pomáhá splácet FVE, proto je první (jednodušší alternativou bez rušení bytových smluv je komunitní sdílení přes EDC).</li>
+                <li>Orientační investice je 140&nbsp;–&nbsp;540&nbsp;tis.&nbsp;Kč (dům s&nbsp;15&nbsp;až&nbsp;48&nbsp;byty, včetně DPH, bez větších úprav rozvodů).</li>
+                <li>Počítejte se souhlasem vlastníků (plné moci ke zrušení původních odběrných míst) a&nbsp;s&nbsp;jedním dodavatelem elektřiny pro celý dům.</li>
+              </ul>
+            </div>
+            <div class="poradi-step__fact">
+              <span class="poradi-step__fact-value">4&nbsp;–&nbsp;6&nbsp;let</span>
+              <span class="poradi-step__fact-label">orientační návratnost samotného JOM u&nbsp;středních a&nbsp;větších domů (u&nbsp;menších domů nebo při úpravách rozvodů bývá delší)</span>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="poradi-step">
+        <span class="poradi-step__node" aria-hidden="true">2</span>
+        <div class="poradi-step__main">
+          <h3 class="poradi-step__name">Fotovoltaika</h3>
+          <p class="poradi-step__lead">Vlastní elektřina ze střechy. JOM zajistí, že se většina spotřebuje v&nbsp;domě, a&nbsp;neodteče do sítě za nízkou výkupní cenu.</p>
+          <div class="poradi-step__grid">
+            <div>
+              <ul class="poradi-step__list">
+                <li>U&nbsp;typického domu s&nbsp;15&nbsp;až&nbsp;25&nbsp;byty ušetří samotná FVE s&nbsp;JOM orientačně 80&nbsp;–&nbsp;150&nbsp;tis.&nbsp;Kč ročně (spolu s&nbsp;fixní úsporou JOM celkem 120&nbsp;–&nbsp;220&nbsp;tis.&nbsp;Kč), bez JOM (jen pro společné prostory) jen 35&nbsp;–&nbsp;70&nbsp;tis.&nbsp;Kč (při ceně elektřiny 5&nbsp;–&nbsp;6&nbsp;Kč/kWh).</li>
+                <li>FVE patří <strong>před tepelné čerpadlo</strong>: od jara do podzimu pokryje velkou část elektřiny pro ohřev teplé vody a&nbsp;přechodné vytápění.</li>
+                <li>Orientační investice je 0,6&nbsp;–&nbsp;2,0&nbsp;mil.&nbsp;Kč (dům s&nbsp;15&nbsp;až&nbsp;48&nbsp;byty, včetně DPH).</li>
+                <li>FVE lze financovat bezúročným úvěrem z&nbsp;programu Nová zelená úsporám.</li>
+              </ul>
+            </div>
+            <div class="poradi-step__fact">
+              <span class="poradi-step__fact-value">5&nbsp;–&nbsp;7&nbsp;let</span>
+              <span class="poradi-step__fact-label">orientační návratnost FVE s&nbsp;JOM (bez sdílení do bytů bývá zhruba 2× delší)</span>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="poradi-step poradi-step--has-sub">
+        <span class="poradi-step__node" aria-hidden="true">3</span>
+        <div class="poradi-step__main">
+          <h3 class="poradi-step__name">Tepelné čerpadlo</h3>
+          <p class="poradi-step__lead">Zdroj tepla, který v&nbsp;teplé části roku využije levnější elektřinu z&nbsp;vlastní FVE (hlavně na ohřev vody).</p>
+          <div class="poradi-step__grid">
+            <div>
+              <ul class="poradi-step__list">
+                <li><strong>Čerpadlo se navrhuje podle tepelných ztrát domu.</strong> Řešte ho společně s&nbsp;okny a&nbsp;počítejte i&nbsp;s&nbsp;budoucím zateplením – pokud se dům zateplí až po instalaci neúměrně silného čerpadla, bude zbytečně předimenzované a&nbsp;drahé.</li>
+                <li>Část elektřiny dodá FVE z&nbsp;druhého kroku, plynový kondenzační kotel může zůstat jako záloha pro silné mrazy.</li>
+                <li>Orientační investice je 1,5&nbsp;–&nbsp;4,4&nbsp;mil.&nbsp;Kč (dům s&nbsp;15&nbsp;až&nbsp;48&nbsp;byty, včetně DPH).</li>
+                <li>NZÚ: bezúročný úvěr na tepelné čerpadlo (vzduch–voda, země–voda, voda–voda) je až 150&nbsp;000&nbsp;Kč na byt.</li>
+              </ul>
+            </div>
+            <div class="poradi-step__fact">
+              <span class="poradi-step__fact-value">3&nbsp;kWh</span>
+              <span class="poradi-step__fact-label">tepla z&nbsp;1&nbsp;kWh elektřiny (orientační sezónní faktor SCOP 3, mění se s&nbsp;venkovní teplotou i&nbsp;teplotou topné vody)</span>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="poradi-step poradi-step--sub">
+        <span aria-hidden="true"></span>
+        <div class="poradi-step__main">
+          <h3 class="poradi-step__name">Okna a dveře</h3>
+          <p class="poradi-step__lead">Řeší se před čerpadlem nebo spolu s&nbsp;ním: dům ztrácí méně tepla a&nbsp;čerpadlo může být menší.</p>
+          <div class="poradi-step__grid">
+            <div>
+              <ul class="poradi-step__list">
+                <li><strong>Okna a&nbsp;čerpadlo plánujte jako jeden celek</strong> (a&nbsp;slaďte osazení oken s&nbsp;budoucím zateplením fasády). Čím méně tepla dům ztrácí, tím menší a&nbsp;levnější čerpadlo stačí.</li>
+                <li>Má-li dům novější okna, výměna přinese jen malou úsporu a&nbsp;oknům se můžete při plánování čerpadla věnovat jen okrajově.</li>
+                <li>NZÚ: bezúročný úvěr na okna a&nbsp;dveře je až 12&nbsp;000&nbsp;Kč/m² (součinitel Uw nejvýše 0,90&nbsp;W/m²K). Dílčí opatření mají dohromady strop 250&nbsp;000&nbsp;Kč na byt.</li>
+              </ul>
+            </div>
+            <div class="poradi-step__fact">
+              <span class="poradi-step__fact-value">15&nbsp;–&nbsp;25&nbsp;%</span>
+              <span class="poradi-step__fact-label">orientační úspora nákladů na teplo po výměně velmi starých, netěsných oken (u&nbsp;novějších dvojskel bývá kolem 7&nbsp;–&nbsp;15&nbsp;%)</span>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="poradi-step">
+        <span class="poradi-step__node" aria-hidden="true">4</span>
+        <div class="poradi-step__main">
+          <h3 class="poradi-step__name">Zateplení</h3>
+          <p class="poradi-step__lead">Nejdražší a&nbsp;nejpomaleji se vracející krok. Z&nbsp;pohledu čisté finanční návratnosti až nakonec – při plánování zdroje tepla je s&nbsp;ním ale nutné počítat předem.</p>
+          <div class="poradi-step__grid">
+            <div>
+              <ul class="poradi-step__list">
+                <li>Zateplení trvale snižuje tepelné ztráty domu (často o&nbsp;30&nbsp;–&nbsp;50&nbsp;%), ale po přechodu na úspornější zdroj tepla a&nbsp;výměně oken vychází samotná finanční úspora v&nbsp;korunách menší, a&nbsp;návratnost je proto delší.</li>
+                <li>Nejdřív tak dostanete opatření, která se vrátí za jednotky let, a&nbsp;teprve potom ta, která se vrací za desítky let (případně vše spojíte do jedné komplexní renovace).</li>
+                <li>V&nbsp;programu Nová zelená úsporám lze bezúročným úvěrem financovat zateplení fasády, střechy, stropu pod půdou i&nbsp;podlah. U&nbsp;komplexní renovace (kde je zateplení a&nbsp;OZE povinné) je strop úvěru 750&nbsp;000&nbsp;Kč na byt.</li>
+                <li>Podkladem žádosti je renovační pas (pro dílčí úpravy) nebo PENB s&nbsp;projektem (pro komplexní renovaci).</li>
+              </ul>
+            </div>
+            <div class="poradi-step__fact">
+              <span class="poradi-step__fact-value">15&nbsp;–&nbsp;25&nbsp;let</span>
+              <span class="poradi-step__fact-label">orientační návratnost samotné fasády, úspora po předchozích krocích asi 3&nbsp;–&nbsp;6&nbsp;tis.&nbsp;Kč na byt ročně (u&nbsp;komplexního zateplení nezatepleného domu bývá 5&nbsp;–&nbsp;12&nbsp;tis.&nbsp;Kč)</span>
+            </div>
+          </div>
+        </div>
+      </li>
+    </ol>
+    <p class="poradi-note">Všechny hodnoty jsou orientační a&nbsp;včetně DPH. Skutečná investice, úspora a&nbsp;návratnost závisí na velikosti domu, jeho stavu, ceně elektřiny a&nbsp;podmínkách financování. Návratnost a&nbsp;úspora zateplení fasády jsou odhad.</p>
+  </div>
+</section>
+
+<section class="guide-qa guide-qa--footer">
+  <div class="guide-qa__container">
+    <h2 class="guide-qa__title">Zjistěte více o dalších tématech JOM</h2>
+    <div class="guide-qa__cards">
+      <a href="jom-jak-funguje-prechod.html" class="guide-qa__card">
+        <span class="guide-qa__card-icon" aria-hidden="true">schedule</span>
+        <div class="guide-qa__card-body">
+          <p class="guide-qa__card-title">Přechod na JOM&nbsp;– realizace a technické podmínky</p>
+          <p class="guide-qa__card-desc">Fáze realizace krok za krokem, technické požadavky a dopad na náklady.</p>
+          <p class="guide-qa__card-meta"><span class="ms-icon" aria-hidden="true">schedule</span> Doba čtení: 8 min.</p>
+        </div>
+        <div class="guide-qa__card-arrow">→</div>
+      </a>
+      <a href="jom-kdy-ma-smysl.html" class="guide-qa__card">
+        <span class="guide-qa__card-icon" aria-hidden="true">trending_up</span>
+        <div class="guide-qa__card-body">
+          <p class="guide-qa__card-title">Ekonomická výhodnost JOM pro bytový dům</p>
+          <p class="guide-qa__card-desc">Klíčové statistiky, srovnání FVE+JOM vs. FVE bez JOM a kdy je kombinace nejsilnější.</p>
+          <p class="guide-qa__card-meta"><span class="ms-icon" aria-hidden="true">schedule</span> Doba čtení: 4 min.</p>
+        </div>
+        <div class="guide-qa__card-arrow">→</div>
+      </a>
+      <a href="pruvodce-jom.html" class="guide-qa__card guide-qa__card--back">
+        <div class="guide-qa__card-body">
+          <p class="guide-qa__card-title">Průvodce JOM&nbsp;– přehled všech témat</p>
+          <p class="guide-qa__card-desc">Zpět na přehled témat JOM pro bytové domy.</p>
+        </div>
+        <div class="guide-qa__card-arrow">→</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="site-search">
+  <div class="site-search__container">
+    <p class="site-search__title">Nenašli jste odpověď na svou otázku na této stránce?</p>
+    <p class="site-search__sub">Zkuste vyhledat dané téma na webu.</p>
+    <div class="search-input-wrap site-search__wrap">
+      <span class="search-icon-wrap" aria-hidden="true"><span class="ms-icon">search</span></span>
+      <input class="search-input" id="searchCtaInput"
+             type="search" autocomplete="off" autocorrect="off"
+             autocapitalize="off" spellcheck="false"
+             placeholder="Hledat na webu…"
+             aria-label="Hledat na webu">
+      <button class="search-clear" id="searchCtaClear" aria-label="Smazat" hidden type="button"><span class="ms-icon" aria-hidden="true">close</span></button>
+    </div>
+    <span class="search-live" id="searchCtaLive" aria-live="polite" aria-atomic="true"></span>
+    <div class="search-body search-cta__body" id="searchCtaBody" hidden></div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-glow"></div>
+  <div class="footer-container">
+    <div class="footer-grid">
+      <div class="footer-col footer-brand">
+        <a href="index.html" class="footer-logo">
+          <img src="assets/images/Logo.svg" width="248" height="199" alt="Energohub">
+        </a>
+        <p class="footer-tagline">Nezávislý průvodce energetickými opatřeními pro bytové domy a&nbsp;SVJ.</p>
+      </div>
+
+      <div class="footer-col">
+        <p class="footer-col-title">Mapa stránek</p>
+        <ul class="footer-links">
+          <li><a href="index.html">Hlavní stránka</a></li>
+          <li><a href="pruvodce-jom.html">Jednotné odběrné místo</a></li>
+          <li><a href="pruvodce-fve.html">Fotovoltaika</a></li>
+          <li><a href="bezpecnost.html">Bezpečnost</a></li>
+          <li><a href="dotace.html">Dotace a&nbsp;financování</a></li>
+          <li><a href="slovnik.html">Slovník pojmů</a></li>
+          <li><a href="forum.html">Diskuzní fórum</a></li>
+          <li><a href="kalkulacka.html">Kalkulačka úspor</a></li>
+          <li><a href="index.html#o-nas">O&nbsp;nás</a></li>
+          <li><a href="kontakty.html">Kontakty</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <p class="footer-col-title">Informace</p>
+        <ul class="footer-links">
+          <li><a href="podminky-pouziti.html">Podmínky použití</a></li>
+          <li><a href="ochrana-osobnich-udaju.html">Ochrana osobních údajů</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 Energohub.info. Všechna práva vyhrazena.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/navbar.js" defer></script>
+<script src="js/autofill.js" defer></script>
+<script>(function(){var menu=document.getElementById('navMobile');var navbar=document.querySelector('.navbar');if(!menu||!navbar)return;new MutationObserver(function(){navbar.classList.toggle('navbar--menu-open',menu.classList.contains('is-open'));}).observe(menu,{attributes:true,attributeFilter:['class']});})();</script>
+<script type="module" src="assets/js/search-overlay.js?v=2"></script>
+<script type="module" src="assets/js/search-inline.js"></script>
+</body>
+</html>
+
