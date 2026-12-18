@@ -385,3 +385,8 @@ body.jq-modal-open{overflow:hidden}
 .jq-modal__done{padding:24px 0 8px}
 .jq-modal__done .jq-modal__lead{margin-bottom:0}
 .jq-modal__done .jq-modal__title:focus{outline:none}
+
+@media(max-width:900px){.jom-compare__grid{grid-template-columns:1fr}}
+
+.jom-worth__stats{flex-wrap:wrap}.jom-worth__top-stats .jom-worth__stat{flex:1 1 300px;min-width:0}.jom-worth__stat-row{flex-wrap:nowrap}.jom-worth__stat-value,.jom-worth__stat-unit{white-space:nowrap}
+@media(max-width:760px){.jom-worth__top-stats .jom-worth__stat{flex:1 1 auto}}

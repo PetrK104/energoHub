@@ -44,10 +44,10 @@
 .bsec-topic__sublist{list-style:none;padding:0;margin:10px 0 10px 0;display:flex;flex-direction:column;gap:8px}
 .bsec-topic__sublist li{font:400 var(--fs-text)/var(--lh-text) var(--font-body);color:var(--text-muted);padding-left:0}
 .bsec-topic__sublist li::before{display:none}
-.bsec-topic__list a{color:var(--lime);text-underline-offset:3px}
-.bsec-topic__list a:hover{opacity:.8}
-.bsec-topic__intro a,.bsec-topic__checklist a,.bsec-topic__warnlist a,.bsec-topic__steps a{color:var(--lime);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.bsec-topic__intro a:hover,.bsec-topic__checklist a:hover,.bsec-topic__warnlist a:hover,.bsec-topic__steps a:hover{opacity:.8}
+.bsec-topic__list a{color:var(--lime);text-decoration:none}
+.bsec-topic__list a:hover{text-decoration:underline}
+.bsec-topic__intro a,.bsec-topic__checklist a,.bsec-topic__warnlist a,.bsec-topic__steps a{color:var(--lime);text-decoration:none}
+.bsec-topic__intro a:hover,.bsec-topic__checklist a:hover,.bsec-topic__warnlist a:hover,.bsec-topic__steps a:hover{text-decoration:underline}
 
 /* Proč? box */
 .bsec-topic__why{background:var(--surface-1);border-left:3px solid var(--lime);border-radius:0 8px 8px 0;padding:20px 22px}
@@ -188,5 +188,5 @@ body .bsec-hero .bsec-nav__grid{margin-top:0}
 
 .jom-edc__tip-popup.is-below{bottom:auto;top:calc(100% + 8px)}
 @media(pointer:coarse){.jom-edc__tip:before{content:"";position:absolute;inset:-12px}}
-@media(max-width:900px){.bsec-sub__img-layout--partial .bsec-sub__img-wrap{min-height:0;max-width:520px;width:100%;margin:0 auto}.bsec-sub__img-layout--partial .bsec-sub__img-wrap img{position:static;inset:auto;top:auto;bottom:auto;width:100%;height:auto;border-radius:8px}}
+@media(max-width:900px){.bsec-sub__img-layout--partial .bsec-sub__img-wrap{display:block;min-height:260px;max-width:none;width:100%;margin:0}.bsec-sub__img-layout--partial .bsec-sub__img-wrap img{position:absolute;inset:0;top:0;bottom:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:50% 15%;border-radius:0}}
 .bsec-hero__container>.guide-section-title{margin-bottom:var(--head-gap-sm)}

@@ -256,3 +256,5 @@
 /* Výchozí hodnota „Nevím“ šedě jako placeholder, po výběru bílý text */
 #kalkPanel0 select.is-default,#kalkPanel1 select.is-default,#kalkPanel2 select.is-default,#kalkPanel3 select.is-default,#kalkPanel4 select.is-default{color:var(--text-dim)}
 .kalk-form-grid .kalk-field--full{grid-column:1 / -1}
+@media(max-width:760px){.kalk-select-grid{grid-auto-rows:auto}.kalk-select-card{min-height:170px}.kalk-select-img-wrap{flex:0 0 120px;width:120px;align-items:center;justify-content:flex-end}.kalk-select-img{max-height:150px}}
+@media(max-width:490px){.kalk-select-img-wrap{display:flex;flex-basis:96px;width:96px}.kalk-select-card{gap:12px}.kalk-select-img{max-height:130px}}

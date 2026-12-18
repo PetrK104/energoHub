@@ -413,3 +413,14 @@
 .fve-form__grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px;align-items:start;margin-bottom:24px}
 .fve-form__field--full{grid-column:1/-1}
 @media(max-width:760px){.fve-form__grid{grid-template-columns:1fr;gap:20px}}
+
+.fve-costs__center-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 28px;font-family:var(--font-body);font-size:var(--fs-small);line-height:1.4;color:var(--text-dim);text-align:center;transition:opacity .18s ease}
+.fve-costs__chart-center.is-active .fve-costs__center-hint{opacity:0}
+.fve-costs__hint-touch{display:none}
+@media(hover:none),(pointer:coarse){.fve-costs__hint-hover{display:none}.fve-costs__hint-touch{display:inline}}
+@media(max-width:760px){.fve-costs__center-hint{padding:0 14px;font-size:13px}}
+
+@media(max-width:900px){.fve-limit__grid{grid-template-columns:1fr}}
+
+.fve-grants__stats{flex-wrap:wrap}.fve-grants__stat{flex:1 1 280px;min-width:0;white-space:nowrap}.fve-grants__stat-label{white-space:normal}
+@media(max-width:760px){.fve-grants__stat{flex:1 1 auto}}

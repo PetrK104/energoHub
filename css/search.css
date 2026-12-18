@@ -305,13 +305,15 @@ mark {
     max-height: calc(100% - 12px);
   }
   /* Vyhledávání na konci stránky – výsledky se nesmí rozšířit za šířku obrazovky */
-  .search-cta__body {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-  }
   .search-result { padding: 16px 20px; overflow-wrap: anywhere; }
   .search-group__header { padding: 12px 16px 8px; }
   .search-result--grouped { padding-left: 20px; }
+}
+
+/* Výsledky vyhledávání na konci stránky: vždy stejná šířka jako vyhledávací pole */
+body .search-cta__body {
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  box-sizing: border-box;
 }
